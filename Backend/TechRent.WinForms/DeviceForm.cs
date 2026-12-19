@@ -4,7 +4,7 @@ using System.Windows.Forms;
 
 namespace TechRent.WinForms
 {
-    // Új eszköz felvétele vagy meglévő szerkesztése. Mentés után a Device tulajdonságban van az eredmény.
+    // Új eszköz felvétele vagy meglévő szerkesztése
     public class DeviceForm : Form
     {
         private readonly TextBox txtMegnevezes = new TextBox { Width = 300, MaxLength = 100 };
@@ -31,7 +31,6 @@ namespace TechRent.WinForms
             AutoSize = true;
             AutoSizeMode = AutoSizeMode.GrowAndShrink;
 
-            // "Kölcsönözve" állapotot csak kölcsönzés adhat, kézzel nem választható
             cmbAllapot = Ui.Lista(kolcsonozve
                 ? new object[] { Konstansok.Kolcsonozve }
                 : Konstansok.Allapotok.Where(a => a != Konstansok.Kolcsonozve).ToArray<object>(), 300);
