@@ -27,7 +27,6 @@ namespace TechRent.API.Controllers
             if (await db.Users.AnyAsync(u => u.Email == email))
                 return Conflict(new { message = "Ez az e-mail cím már foglalt." });
 
-            // regisztrációval mindig dolgozó lesz, admint csak az adatbázisban lehet adni
             var user = new User { Nev = adat.Nev.Trim(), Email = email, Jogosultsag = Konstansok.Dolgozo };
             user.JelszoHash = hasher.HashPassword(user, adat.Jelszo);
             db.Users.Add(user);
@@ -63,7 +62,6 @@ namespace TechRent.API.Controllers
             var user = await db.Users.FindAsync(int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!));
             if (user == null)
             {
-                // a süti érvényes, de a felhasználót közben törölték
                 await HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
                 return Unauthorized(new { message = "A felhasználó nem létezik." });
             }
