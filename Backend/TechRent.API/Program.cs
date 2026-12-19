@@ -3,7 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using TechRent.API.Data;
 
-// A weboldalt (Frontend/TechRent.Web) maga az API szolgálja ki, így egy címen fut minden.
+// A weboldalt (Frontend/TechRent.Web) maga az API szolgálja ki, egy címen fut minden.
 var builder = WebApplication.CreateBuilder(new WebApplicationOptions
 {
     Args = args,
@@ -16,7 +16,6 @@ builder.Services.AddDbContext<TechRentDbContext>(o => o.UseSqlite($"Data Source=
 builder.Services.AddControllers()
     .ConfigureApiBehaviorOptions(o => o.InvalidModelStateResponseFactory = ctx =>
     {
-        // "$..." kulcs = hibás JSON, "adat" = hiányzó body: ezekhez nincs magyar üzenet
         var uzenet = ctx.ModelState
             .Where(kv => !kv.Key.StartsWith('$') && kv.Key != "adat")
             .SelectMany(kv => kv.Value!.Errors)
@@ -34,7 +33,7 @@ builder.Services
     {
         o.Cookie.Name = "TechRent.Auth";
         o.Cookie.HttpOnly = true;
-        o.Cookie.SameSite = SameSiteMode.Lax; // idegen oldalról jövő POST nem viszi a sütit (CSRF ellen)
+        o.Cookie.SameSite = SameSiteMode.Lax;
         o.ExpireTimeSpan = TimeSpan.FromHours(8);
         o.SlidingExpiration = true;
         // API-nál ne átirányítson a login oldalra, hanem státuszkódot adjon
@@ -48,7 +47,7 @@ var app = builder.Build();
 using (var scope = app.Services.CreateScope())
 {
     var db = scope.ServiceProvider.GetRequiredService<TechRentDbContext>();
-    // shortcut: EnsureCreated nem frissíti a meglévő sémát; sémaváltozásnál töröld a techrent.db-t (vagy válts EF migrációra)
+    // shortcut: EnsureCreated nem frissíti a meglévő sémát;
     db.Database.EnsureCreated();
     DbSeeder.Seed(db);
 }
@@ -67,7 +66,7 @@ if (app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 app.UseDefaultFiles();
-// no-cache: a böngésző mindig ellenőrzi, van-e újabb verzió (frissítés után nem marad régi CSS/JS)
+// no-cache
 app.UseStaticFiles(new StaticFileOptions
 {
     OnPrepareResponse = ctx => ctx.Context.Response.Headers.CacheControl = "no-cache"
