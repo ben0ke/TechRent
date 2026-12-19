@@ -35,7 +35,6 @@ namespace TechRent.API.Controllers
         [HttpPost]
         public async Task<ActionResult<RentalDto>> Create(RentalCreateDto adat)
         {
-            // fizetési adat: bankkártyánál csak a saját mentett kártya választható
             string fizetesiAdat = adat.FizetesiMod;
             if (adat.FizetesiMod == Konstansok.Bankkartya)
             {
@@ -47,7 +46,6 @@ namespace TechRent.API.Controllers
 
             await using var tx = await db.Database.BeginTransactionAsync();
 
-            // feltételes UPDATE: két egyidejű kérésből csak az egyik nyerhet
             var foglalt = await db.Devices
                 .Where(d => d.Id == adat.DeviceId && d.Allapot == Konstansok.Elerheto)
                 .ExecuteUpdateAsync(s => s.SetProperty(d => d.Allapot, Konstansok.Kolcsonozve));
@@ -68,7 +66,6 @@ namespace TechRent.API.Controllers
                 Osszeg = dij * adat.Napok,
                 FizetesiMod = adat.FizetesiMod,
                 FizetesiAdat = fizetesiAdat,
-                // shortcut: a kártyás fizetés szimulált (nincs bank), azonnal fizetettnek számít; valódi rendszerben fizetési szolgáltató kell
                 Fizetve = adat.FizetesiMod == Konstansok.Bankkartya
             };
             db.Rentals.Add(rental);
@@ -94,7 +91,6 @@ namespace TechRent.API.Controllers
             return RentalDto.From(r);
         }
 
-        // átutalás / készpénz beérkezésének rögzítése
         [HttpPut("{id:int}/fizetve")]
         [Authorize(Roles = Konstansok.Admin)]
         public async Task<ActionResult<RentalDto>> Paid(int id)
