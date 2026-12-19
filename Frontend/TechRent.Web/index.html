@@ -3,20 +3,110 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>TechRent Kölcsönző</title>
+    <meta name="description" content="TechRent – vállalati IT eszközkölcsönző rendszer. Szoftverfejlesztő és -tesztelő vizsgaremek.">
+    <title>TechRent – Vállalati IT eszközkölcsönző</title>
+    <link rel="icon" href="img/favicon.ico">
     <link rel="stylesheet" href="style.css">
+    <script src="tema.js"></script>
 </head>
 <body>
-    <header>
-        <h1>TechRent Rendszer</h1>
-        <p>Dolgozói eszközkatalógus</p>
+    <header class="fejlec">
+        <div class="fejlec-belso">
+            <a class="logo" href="index.html"><img src="img/ikon.png" alt="" width="36" height="36"><span>Tech<b>Rent</b></span></a>
+            <nav id="nav"></nav>
+        </div>
     </header>
 
     <main>
-        <button id="loadBtn">Katalógus frissítése</button>
-        <div id="deviceContainer" class="grid-container"></div>
+        <section class="hos">
+            <div class="hos-belso">
+                <div class="hos-szoveg">
+                    <p class="felcim">Vállalati IT eszközkölcsönző</p>
+                    <h1>A munkához szükséges eszköz, néhány kattintással.</h1>
+                    <p class="bevezeto">
+                        A TechRent-tel a dolgozók gyorsan kikölcsönözhetik a laptopokat, telefonokat, kamerákat és
+                        projektorokat, a rendszergazda pedig egy helyen látja, mi hol van, meddig és ki fizetett érte.
+                    </p>
+                    <div class="hos-gombok">
+                        <a class="gomb gomb-fo gomb-nagy" href="katalogus.html">Eszközök böngészése</a>
+                        <a class="gomb gomb-nagy" href="register.html" id="regGomb">Regisztráció</a>
+                    </div>
+                </div>
+                <img class="hos-kep" src="img/logo.png" alt="TechRent logó" width="320" height="247">
+            </div>
+        </section>
+
+        <div class="tartalom">
+            <section class="statok" aria-label="Számok">
+                <div class="stat"><strong id="statOsszes">–</strong><span>eszköz a katalógusban</span></div>
+                <div class="stat"><strong id="statElerheto">–</strong><span>most is elérhető</span></div>
+                <div class="stat"><strong>9</strong><span>eszközkategória</span></div>
+                <div class="stat"><strong>3</strong><span>fizetési mód</span></div>
+            </section>
+
+            <section class="szekcio" id="rolunk">
+                <h2>A projekt háttere</h2>
+                <div class="ket-oszlop">
+                    <div>
+                        <p>
+                            A TechRent a <strong>Szoftverfejlesztő és -tesztelő (5 0613 12 03)</strong> szakmai vizsgára
+                            készült csapatmunka a <strong>DUE Bánki Donát Technikumban</strong>.
+                        </p>
+                        <p>
+                            A kiinduló probléma egy valós vállalati helyzet: a cég IT eszközeit (laptopok, telefonok, kamerák,
+                            projektorok) papíron vagy táblázatban tartják nyilván, így nehéz követni, melyik eszköz kinél van,
+                            mikor kell visszahozni és ki fizetett már a használatáért.
+                        </p>
+                    </div>
+                    <div>
+                        <p>
+                            Megoldásunk egy többrétegű rendszer: közös adatbázis, REST API, webes felület a dolgozóknak
+                            és asztali alkalmazás a rendszergazdáknak. A kölcsönzésnél megadható az időtartam és a fizetési
+                            mód, a <a href="fiok.html">Fiókom</a> oldalon pedig mindenki látja a határidőket és a fizetendő összeget.
+                        </p>
+                        <p>
+                            A rendszer védi az adatokat: a jelszavakat titkosítva (hash) tárolja, a bankkártyáknak csak
+                            az utolsó 4 számjegyét menti, és két egyidejű kölcsönzésből csak az egyik sikerülhet.
+                        </p>
+                    </div>
+                </div>
+            </section>
+
+            <section class="szekcio">
+                <h2>Hogyan működik?</h2>
+                <ol class="lepesek">
+                    <li><strong>Válassz eszközt</strong><span>Keress név, kategória vagy állapot szerint a katalógusban.</span></li>
+                    <li><strong>Add meg az időt és fizess</strong><span>Legfeljebb 30 napra, bankkártyával, átutalással vagy készpénzzel.</span></li>
+                    <li><strong>Kövesd a fiókodban</strong><span>Látod a határidőt, a hátralévő napokat és a fizetendő összeget.</span></li>
+                    <li><strong>Hozd vissza</strong><span>Egy kattintással jelzed, és az eszköz újra elérhető lesz.</span></li>
+                </ol>
+            </section>
+
+            <section class="szekcio">
+                <h2>Felépítés és technológiák</h2>
+                <div class="racs">
+                    <div class="kartya"><span class="kategoria">Adatbázis</span><span class="cim">SQLite + EF Core</span><span>Eszközök, felhasználók, kölcsönzések és mentett kártyák, kezdő adatokkal.</span></div>
+                    <div class="kartya"><span class="kategoria">Backend</span><span class="cim">ASP.NET Core Web API</span><span>.NET 10, REST végpontok, sütis bejelentkezés, jogosultságok, validáció.</span></div>
+                    <div class="kartya"><span class="kategoria">Webes kliens</span><span class="cim">HTML, CSS, JavaScript</span><span>Keretrendszer nélkül, reszponzív, világos és sötét móddal.</span></div>
+                    <div class="kartya"><span class="kategoria">Asztali kliens</span><span class="cim">Windows Forms</span><span>Rendszergazdai eszközkezelés és kölcsönzések, ugyanazon az API-n át.</span></div>
+                </div>
+            </section>
+
+            <section class="szekcio" id="csapat">
+                <h2>A csapat</h2>
+                <p class="alcim">A projekten dolgozó csapattagok és feladataik.</p>
+                <!-- A neveket később adjuk meg: csak a "nev" sorokat kell átírni. -->
+                <div class="csapat">
+                    <div class="tag"><div class="monogram" aria-hidden="true">?</div><strong class="nev">Csapattag neve</strong><span>Adatbázis</span><small>Séma, kezdő adatok, lekérdezések</small></div>
+                    <div class="tag"><div class="monogram" aria-hidden="true">?</div><strong class="nev">Csapattag neve</strong><span>Backend</span><small>API, üzleti logika, hitelesítés</small></div>
+                    <div class="tag"><div class="monogram" aria-hidden="true">?</div><strong class="nev">Csapattag neve</strong><span>Webes felület</span><small>Weboldal, dizájn, fizetési folyamat</small></div>
+                    <div class="tag"><div class="monogram" aria-hidden="true">?</div><strong class="nev">Csapattag neve</strong><span>Asztali alkalmazás</span><small>WinForms kliens, tesztelés</small></div>
+                </div>
+            </section>
+        </div>
     </main>
 
-    <script src="app.js"></script>
+    <script src="api.js"></script>
+    <script src="fooldal.js"></script>
 </body>
 </html>

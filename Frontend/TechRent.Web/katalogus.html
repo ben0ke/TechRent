@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TechRent – Eszközkatalógus</title>
+    <link rel="icon" href="img/favicon.ico">
+    <link rel="stylesheet" href="style.css">
+    <script src="tema.js"></script>
+</head>
+<body>
+    <header class="fejlec">
+        <div class="fejlec-belso">
+            <a class="logo" href="index.html"><img src="img/ikon.png" alt="" width="36" height="36"><span>Tech<b>Rent</b></span></a>
+            <nav id="nav"></nav>
+        </div>
+    </header>
+
+    <main class="tartalom">
+        <h1>Eszközkatalógus</h1>
+        <p class="alcim">Válaszd ki a munkádhoz szükséges eszközt.</p>
+
+        <div class="szuro">
+            <div>
+                <label for="kereso">Keresés</label>
+                <input type="search" id="kereso" placeholder="Eszköz neve">
+            </div>
+            <div>
+                <label for="kategoriaSzuro">Kategória</label>
+                <select id="kategoriaSzuro"></select>
+            </div>
+            <div>
+                <label for="allapotSzuro">Állapot</label>
+                <select id="allapotSzuro"></select>
+            </div>
+        </div>
+
+        <div class="racs" id="eszkozRacs"><p class="ures">Betöltés...</p></div>
+
+        <p class="alcim tipp">A saját kölcsönzéseidet, a határidőket és a fizetendő összeget a <a href="fiok.html">Fiókom</a> oldalon látod.</p>
+    </main>
+
+    <dialog id="kolcsonzesAblak" class="ablak" aria-labelledby="kCim">
+        <form id="kolcsonzesForm" novalidate>
+            <h2 id="kCim">Kölcsönzés</h2>
+            <p class="ablak-eszkoz"><strong id="kEszkoz"></strong> <span id="kNapiDij" class="halvany"></span></p>
+            <div class="hiba" id="kHiba" role="alert"></div>
+
+            <div class="mezo">
+                <label for="kNapok">Időtartam (nap, legfeljebb 30)</label>
+                <input type="number" id="kNapok" min="1" max="30" value="3" required>
+                <small class="halvany" id="kHatarido"></small>
+            </div>
+
+            <fieldset class="fizetes">
+                <legend>Fizetési mód</legend>
+                <label class="valaszto"><input type="radio" name="fizmod" value="Bankkártya" checked><span>Bankkártya<small>Azonnal kifizetve, mentett kártyával</small></span></label>
+                <label class="valaszto"><input type="radio" name="fizmod" value="Átutalás"><span>Átutalás<small>8 napon belül, a számlán szereplő adatokkal</small></span></label>
+                <label class="valaszto"><input type="radio" name="fizmod" value="Készpénz"><span>Készpénz<small>Az eszköz átvételekor, az ügyfélszolgálaton</small></span></label>
+            </fieldset>
+
+            <div id="kKartyaResz" class="mezo">
+                <label for="kKartya" id="kKartyaFelirat">Mentett kártya</label>
+                <select id="kKartya"></select>
+                <button type="button" class="link-gomb" id="kUjKartyaGomb">Új kártya hozzáadása</button>
+                <div id="kUjKartya" hidden></div>
+            </div>
+
+            <div class="osszesito"><span>Fizetendő összesen</span><strong id="kOsszeg"></strong></div>
+            <div class="ablak-gombok">
+                <button type="button" class="gomb" id="kMegse">Mégse</button>
+                <button type="submit" class="gomb gomb-fo" id="kOk">Kölcsönzés megerősítése</button>
+            </div>
+        </form>
+    </dialog>
+    </main>
+
+    <script src="api.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>

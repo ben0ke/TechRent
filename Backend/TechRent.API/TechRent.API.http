@@ -1,6 +1,55 @@
-@TechRent.API_HostAddress = http://localhost:5082
+@host = https://localhost:7275
 
-GET {{TechRent.API_HostAddress}}/weatherforecast/
-Accept: application/json
+### Eszközök listája (nyilvános)
+GET {{host}}/api/devices
 
-###
+### Szűrés
+GET {{host}}/api/devices?allapot=Elérhető&kategoria=Laptop
+
+### Egy eszköz
+GET {{host}}/api/devices/1
+
+### Belépés adminként (a süti a többi kéréshez megmarad)
+POST {{host}}/api/auth/login
+Content-Type: application/json
+
+{ "email": "admin@techrent.hu", "jelszo": "Admin123!" }
+
+### Ki vagyok?
+GET {{host}}/api/auth/me
+
+### Új eszköz (Admin)
+POST {{host}}/api/devices
+Content-Type: application/json
+
+{ "megnevezes": "Teszt laptop", "kategoria": "Laptop", "napiDij": 1990, "allapot": "Elérhető" }
+
+### Eszköz módosítása (Admin)
+PUT {{host}}/api/devices/3
+Content-Type: application/json
+
+{ "megnevezes": "Dell Inspiron 15", "kategoria": "Laptop", "napiDij": 2590, "allapot": "Szervizben" }
+
+### Eszköz törlése (Admin)
+DELETE {{host}}/api/devices/17
+
+### Kölcsönzéseim / összes (admin)
+GET {{host}}/api/rentals?aktiv=true
+
+### Kölcsönzés
+POST {{host}}/api/rentals
+Content-Type: application/json
+
+{ "deviceId": 1 }
+
+### Visszahozás
+PUT {{host}}/api/rentals/1/visszahozas
+
+### Regisztráció
+POST {{host}}/api/auth/register
+Content-Type: application/json
+
+{ "nev": "Teszt Elek", "email": "teszt@techrent.hu", "jelszo": "titok123" }
+
+### Kijelentkezés
+POST {{host}}/api/auth/logout

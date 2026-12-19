@@ -1,19 +1,32 @@
 ﻿using System;
+using System.Globalization;
+using System.Threading;
 using System.Windows.Forms;
 
 namespace TechRent.WinForms
 {
     internal static class Program
     {
-        /// <summary>
-        /// The main entry point for the application.
-        /// </summary>
         [STAThread]
-        static void Main()
+        private static void Main()
         {
+            Thread.CurrentThread.CurrentCulture = new CultureInfo("hu-HU");
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
-            Application.Run(new Form1());
+
+            // belépés -> főablak; kijelentkezés után újra a belépés jön
+            while (true)
+            {
+                using (var login = new LoginForm())
+                {
+                    if (login.ShowDialog() != DialogResult.OK) return;
+                }
+                using (var main = new MainForm())
+                {
+                    main.ShowDialog();
+                    if (!main.Kijelentkezett) return;
+                }
+            }
         }
     }
 }

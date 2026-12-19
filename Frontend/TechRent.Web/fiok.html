@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fiókom – TechRent</title>
+    <link rel="icon" href="img/favicon.ico">
+    <link rel="stylesheet" href="style.css">
+    <script src="tema.js"></script>
+</head>
+<body>
+    <header class="fejlec">
+        <div class="fejlec-belso">
+            <a class="logo" href="index.html"><img src="img/ikon.png" alt="" width="36" height="36"><span>Tech<b>Rent</b></span></a>
+            <nav id="nav"></nav>
+        </div>
+    </header>
+
+    <main class="tartalom" id="tartalom" hidden>
+        <h1>Fiókom</h1>
+        <p class="alcim" id="profil"></p>
+
+        <section class="statok" aria-label="Összesítő">
+            <div class="stat"><strong id="sAktiv">0</strong><span>aktív kölcsönzés</span></div>
+            <div class="stat"><strong id="sFizetendo">0 Ft</strong><span>fizetendő összesen</span></div>
+            <div class="stat"><strong id="sLejart">0</strong><span>lejárt határidő</span></div>
+            <div class="stat"><strong id="sOsszes">0 Ft</strong><span>eddig összesen</span></div>
+        </section>
+
+        <section class="szekcio">
+            <div class="sor">
+                <h2>Aktív kölcsönzéseim</h2>
+                <a class="gomb gomb-kicsi" href="katalogus.html">Új kölcsönzés</a>
+            </div>
+            <div class="doboz tabla-keret">
+                <table>
+                    <thead>
+                        <tr><th>Eszköz</th><th>Kezdete</th><th>Határidő</th><th>Hátralévő idő</th><th>Fizetés</th><th class="szam">Összeg</th><th>Fizetve?</th><th></th></tr>
+                    </thead>
+                    <tbody id="aktivTabla"></tbody>
+                </table>
+            </div>
+            <p class="halvany kicsi">Átutalásnál 8 napon belül, készpénznél az átvételkor kell fizetni. A befizetést a rendszergazda rögzíti.</p>
+        </section>
+
+        <section class="szekcio">
+            <h2>Korábbi kölcsönzéseim</h2>
+            <div class="doboz tabla-keret">
+                <table>
+                    <thead>
+                        <tr><th>Eszköz</th><th>Időszak</th><th>Nap</th><th>Fizetés</th><th class="szam">Összeg</th><th>Fizetve?</th></tr>
+                    </thead>
+                    <tbody id="korabbiTabla"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="szekcio">
+            <h2>Mentett fizetési módok</h2>
+            <div class="ket-oszlop">
+                <div id="kartyaLista" class="kartya-lista"></div>
+                <div class="doboz">
+                    <h3>Új bankkártya</h3>
+                    <div id="ujKartyaHely"></div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script src="api.js"></script>
+    <script src="fiok.js"></script>
+</body>
+</html>

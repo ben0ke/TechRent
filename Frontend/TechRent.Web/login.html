@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Belépés – TechRent</title>
+    <link rel="icon" href="img/favicon.ico">
+    <link rel="stylesheet" href="style.css">
+    <script src="tema.js"></script>
+</head>
+<body>
+    <header class="fejlec">
+        <div class="fejlec-belso">
+            <a class="logo" href="index.html"><img src="img/ikon.png" alt="" width="36" height="36"><span>Tech<b>Rent</b></span></a>
+            <nav id="nav"><a href="katalogus.html">Katalógus</a></nav>
+        </div>
+    </header>
+
+    <main class="auth">
+        <img class="auth-logo" src="img/logo.png" alt="TechRent">
+        <h1>Belépés</h1>
+        <div class="hiba" id="hiba" role="alert"></div>
+
+        <form id="loginForm" novalidate>
+            <div class="mezo">
+                <label for="email">E-mail cím</label>
+                <input type="email" id="email" autocomplete="username" required>
+            </div>
+            <div class="mezo">
+                <label for="jelszo">Jelszó</label>
+                <input type="password" id="jelszo" autocomplete="current-password" required>
+            </div>
+            <button type="submit" class="gomb gomb-fo" id="gomb">Belépés</button>
+        </form>
+
+        <p class="lablec">Még nincs fiókod? <a href="register.html">Regisztráció</a></p>
+    </main>
+
+    <script src="api.js"></script>
+    <script>
+        navRajzol(null);
+        const form = document.getElementById('loginForm');
+        const hiba = document.getElementById('hiba');
+        const gomb = document.getElementById('gomb');
+
+        function hibaMutat(szoveg) {
+            hiba.textContent = szoveg;
+            hiba.style.display = 'block';
+        }
+
+        form.addEventListener('submit', async e => {
+            e.preventDefault();
+            hiba.style.display = 'none';
+
+            const email = document.getElementById('email').value.trim();
+            const jelszo = document.getElementById('jelszo').value;
+            if (!email || !jelszo) return hibaMutat('Add meg az e-mail címet és a jelszót.');
+
+            gomb.disabled = true;
+            gomb.textContent = 'Belépés...';
+            try {
+                const me = await api('/api/auth/login', 'POST', { email, jelszo });
+                location.href = me.jogosultsag === 'Admin' ? 'admin.html' : 'katalogus.html';
+            } catch (err) {
+                hibaMutat(err.message);
+                gomb.disabled = false;
+                gomb.textContent = 'Belépés';
+            }
+        });
+
+        // aki már be van lépve, ne lássa újra a belépést
+        getMe().then(me => { if (me) location.href = 'katalogus.html'; }).catch(() => {});
+    </script>
+</body>
+</html>

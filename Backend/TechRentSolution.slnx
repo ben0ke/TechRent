@@ -1,4 +1,4 @@
 <Solution>
   <Project Path="TechRent.API/TechRent.API.csproj" />
-  <Project Path="TechRent.WinForms/TechRent.WinForms.csproj" />
+  <Project Path="TechRent.WinForms/TechRent.WinForms.csproj" Id="2522e63a-1afa-4a20-b923-9f4b3349ef8b" />
 </Solution>

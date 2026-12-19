@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin – TechRent</title>
+    <link rel="icon" href="img/favicon.ico">
+    <link rel="stylesheet" href="style.css">
+    <script src="tema.js"></script>
+</head>
+<body>
+    <header class="fejlec">
+        <div class="fejlec-belso">
+            <a class="logo" href="index.html"><img src="img/ikon.png" alt="" width="36" height="36"><span>Tech<b>Rent</b></span></a>
+            <nav id="nav"></nav>
+        </div>
+    </header>
+
+    <main class="tartalom" id="tartalom" hidden>
+        <h1>Eszközkezelés</h1>
+        <p class="alcim">Eszközök felvétele, módosítása és a kölcsönzések kezelése.</p>
+
+        <form id="eszkozForm" class="doboz" novalidate>
+            <h2 id="urlapCim">Új eszköz</h2>
+            <div class="hiba" id="hiba" role="alert"></div>
+            <div class="urlap-racs">
+                <div>
+                    <label for="megnevezes">Megnevezés</label>
+                    <input type="text" id="megnevezes" maxlength="100" required>
+                </div>
+                <div>
+                    <label for="kategoria">Kategória</label>
+                    <select id="kategoria" required></select>
+                </div>
+                <div>
+                    <label for="napiDij">Napi díj (Ft)</label>
+                    <input type="number" id="napiDij" min="0" max="1000000" step="1" required>
+                </div>
+                <div>
+                    <label for="allapot">Állapot</label>
+                    <select id="allapot"></select>
+                </div>
+            </div>
+            <button type="submit" class="gomb gomb-fo" id="mentesGomb">Hozzáadás</button>
+            <button type="button" class="gomb" id="megseGomb" hidden>Mégse</button>
+        </form>
+
+        <section class="szekcio">
+            <h2>Eszközök</h2>
+            <div class="doboz tabla-keret">
+                <table>
+                    <thead>
+                        <tr><th>#</th><th>Megnevezés</th><th>Kategória</th><th class="szam">Napi díj</th><th>Állapot</th><th></th></tr>
+                    </thead>
+                    <tbody id="eszkozTabla"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="szekcio">
+            <div class="sor">
+                <h2>Kölcsönzések</h2>
+                <label class="jelolo"><input type="checkbox" id="csakAktiv" checked> Csak aktív</label>
+            </div>
+            <div class="doboz tabla-keret">
+                <table>
+                    <thead>
+                        <tr><th>Eszköz</th><th>Felhasználó</th><th>Kezdete</th><th>Határidő</th><th>Vége</th><th>Fizetés</th><th class="szam">Összeg</th><th>Fizetve?</th><th></th></tr>
+                    </thead>
+                    <tbody id="kolcsonzesTabla"></tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <script src="api.js"></script>
+    <script src="admin.js"></script>
+</body>
+</html>
