@@ -14,10 +14,9 @@ namespace TechRent.WinForms
         public ApiException(string message, int statusCode = 0) : base(message) => StatusCode = statusCode;
     }
 
-    // Minden API hívás itt megy. A belépési süti a CookieContainer-ben marad a további hívásokhoz.
+    // Minden API hívás itt megy
     public static class ApiClient
     {
-        // egyezzen a Backend/TechRent.API/Properties/launchSettings.json "https" profiljával
         public const string BaseUrl = "https://localhost:7275/";
 
         private static readonly HttpClient http = new HttpClient(new HttpClientHandler { CookieContainer = new CookieContainer() })
@@ -26,7 +25,7 @@ namespace TechRent.WinForms
             Timeout = TimeSpan.FromSeconds(10)
         };
 
-        // camelCase JSON, kis/nagybetű nem számít
+        // camelCase JSON
         private static readonly JsonSerializerOptions json = new JsonSerializerOptions(JsonSerializerDefaults.Web);
 
         public static User Me { get; private set; }
@@ -106,7 +105,6 @@ namespace TechRent.WinForms
             }
             catch (JsonException)
             {
-                // nem JSON válasz: alap üzenet
             }
 
             switch (status)
