@@ -1,6 +1,3 @@
--- TechRent adatbázis – MySQL változat (dokumentáció, phpMyAdmin bemutató)
--- Az alkalmazás SQLite-ot használ: a Backend/TechRent.API első indításkor maga hozza létre
--- ugyanezt a sémát és ugyanezeket a kezdő adatokat (Data/TechRentDbContext.cs, Data/DbSeeder.cs).
 -- Teszt fiókok: admin@techrent.hu / Admin123!  és  dolgozo@techrent.hu / Dolgozo123!
 
 SET NAMES utf8mb4;
@@ -53,7 +50,6 @@ CREATE TABLE `rentals` (
   CONSTRAINT `FK_rentals_users_UserId` FOREIGN KEY (`UserId`) REFERENCES `users` (`Id`) ON DELETE RESTRICT
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_hungarian_ci;
 
--- mentett bankkártyák: csak márka + utolsó 4 számjegy, teljes szám és CVC soha
 CREATE TABLE `payment_methods` (
   `Id` int NOT NULL AUTO_INCREMENT,
   `UserId` int NOT NULL,
@@ -84,12 +80,10 @@ INSERT INTO `devices` (`Id`, `Megnevezes`, `Kategoria`, `NapiDij`, `Allapot`) VA
 (15, 'Logitech MX Master 3S', 'Kiegészítő', 490, 'Elérhető'),
 (16, 'AirPods Pro', 'Kiegészítő', 990, 'Szervizben');
 
--- ASP.NET Core PasswordHasher (PBKDF2) hash-ek
 INSERT INTO `users` (`Id`, `Nev`, `Email`, `JelszoHash`, `Jogosultsag`) VALUES
 (1, 'Dolgozó Dóra', 'dolgozo@techrent.hu', 'AQAAAAIAAYagAAAAEPF0qMlFiZ6og935jtzyTD9uboZCGoFmaukDh4KBnqyl2xPQuE1jL+/JCp/B5Jdspg==', 'Dolgozo'),
 (2, 'Rendszergazda', 'admin@techrent.hu', 'AQAAAAIAAYagAAAAEEePsZL8E9AIC2lUnJX7sftwKOIrlvQTShGKkXDkPGJdofUQNbZbdArJzipugS4brg==', 'Admin');
 
--- minden "Kölcsönözve" eszközhöz tartozik egy aktív kölcsönzés
 INSERT INTO `payment_methods` (`UserId`, `Birtokos`, `Marka`, `Utolso4`, `Lejarat`) VALUES
 (1, 'Dolgozó Dóra', 'Visa', '4242', '12/29');
 
