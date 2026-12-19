@@ -52,7 +52,6 @@ namespace TechRent.API.Controllers
             var d = await db.Devices.FindAsync(id);
             if (d == null) return NotFound(new { message = "Az eszköz nem található." });
 
-            // a Kölcsönözve állapotot csak a kölcsönzés / visszahozás állíthatja
             if (d.Allapot == Konstansok.Kolcsonozve && adat.Allapot != Konstansok.Kolcsonozve)
                 return Conflict(new { message = "Az eszköz ki van kölcsönözve. Előbb vissza kell venni." });
             if (d.Allapot != Konstansok.Kolcsonozve && adat.Allapot == Konstansok.Kolcsonozve)
