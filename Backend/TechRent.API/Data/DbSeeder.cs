@@ -5,7 +5,6 @@ namespace TechRent.API.Data
 {
     public static class DbSeeder
     {
-        // Csak üres adatbázist tölt fel, a meglévő adatokhoz nem nyúl.
         public static void Seed(TechRentDbContext db)
         {
             if (db.Users.Any() || db.Devices.Any()) return;
@@ -59,11 +58,10 @@ namespace TechRent.API.Data
                 Fizetve = mod == Konstansok.Bankkartya || vegNapja != null
             };
 
-            // minden "Kölcsönözve" eszközhöz tartozik egy aktív kölcsönzés
             db.Rentals.AddRange(
                 R(thinkpad, dolgozo, 3, 7, Konstansok.Bankkartya),
                 R(iphone, dolgozo, 1, 5, Konstansok.Atutalas),
-                R(tv, admin, 5, 3, Konstansok.Keszpenz),          // lejárt határidő: a késés megjelenik
+                R(tv, admin, 5, 3, Konstansok.Keszpenz),
                 R(dron, dolgozo, 2, 2, Konstansok.Keszpenz),
                 R(macbook, dolgozo, 20, 5, Konstansok.Bankkartya, 15),
                 R(sony, dolgozo, 12, 2, Konstansok.Atutalas, 10),
