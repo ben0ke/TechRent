@@ -8,7 +8,6 @@ using TechRent.API.Models;
 
 namespace TechRent.API.Controllers
 {
-    // Mentett fizetési módok (bankkártyák). Mindenki csak a sajátját látja és kezeli.
     [ApiController]
     [Route("api/payment-methods")]
     [Authorize]
@@ -45,7 +44,6 @@ namespace TechRent.API.Controllers
         [HttpDelete("{id:int}")]
         public async Task<IActionResult> Delete(int id)
         {
-            // más kártyájára is 404, hogy ne derüljön ki, létezik-e
             var torolt = await db.PaymentMethods.Where(p => p.Id == id && p.UserId == UserId).ExecuteDeleteAsync();
             return torolt == 0 ? NotFound(new { message = "A kártya nem található." }) : NoContent();
         }
