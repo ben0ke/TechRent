@@ -65,7 +65,6 @@ namespace TechRent.API.Dtos
     public record RentalDto(int Id, int DeviceId, string Megnevezes, int UserId, string Nev, DateTime KezdoDatum, DateTime? VegDatum,
         int Napok, DateTime Hatarido, int Osszeg, string FizetesiMod, string FizetesiAdat, bool Fizetve)
     {
-        // SQLite nem tárolja a DateTimeKind-ot: UTC-nek jelöljük, hogy a JSON-ban "Z" legyen
         public static RentalDto From(Rental r)
         {
             var kezd = DateTime.SpecifyKind(r.KezdoDatum, DateTimeKind.Utc);
@@ -85,7 +84,7 @@ namespace TechRent.API.Dtos
 
         public string FizetesiMod { get; set; } = string.Empty;
 
-        public int? KartyaId { get; set; } // bankkártyás fizetésnél egy mentett kártya
+        public int? KartyaId { get; set; }
 
         public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
         {
@@ -114,7 +113,6 @@ namespace TechRent.API.Dtos
         [Required(ErrorMessage = "A lejárat formátuma HH/ÉÉ.")]
         public string Lejarat { get; set; } = string.Empty;
 
-        // csak számjegyek (szóköz, kötőjel nélkül)
         public string Szamjegyek => new string(Kartyaszam.Where(char.IsDigit).ToArray());
 
         public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
@@ -128,7 +126,6 @@ namespace TechRent.API.Dtos
 
     public static class Kartyak
     {
-        // 13–19 számjegy + Luhn ellenőrző összeg (a kártyaszámok utolsó jegye ellenőrző szám)
         public static bool Ervenyes(string szam)
         {
             if (szam.Any(c => !char.IsDigit(c) && c != ' ' && c != '-')) return false;
@@ -149,7 +146,6 @@ namespace TechRent.API.Dtos
             szamjegyek[0] == '5' || szamjegyek[0] == '2' ? "Mastercard" :
             szamjegyek.StartsWith("34") || szamjegyek.StartsWith("37") ? "Amex" : "Kártya";
 
-        // "HH/ÉÉ", a megadott hónap végéig érvényes
         public static bool LejaratRendben(string lejarat, DateTime most)
         {
             var r = System.Text.RegularExpressions.Regex.Match(lejarat ?? "", @"^(0[1-9]|1[0-2])/(\d{2})$");
