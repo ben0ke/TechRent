@@ -9,10 +9,10 @@ namespace TechRent.WinForms
 {
     public partial class Form1 : Form
     {
-        // Az API címe. Egyezzen a Backend/TechRent.API/Properties/launchSettings.json "https" profiljával.
+        // Az API címe.
         private const string ApiBaseUrl = "https://localhost:7275";
 
-        // Egyetlen, újrafelhasznált HttpClient (nem hozunk létre újat minden híváskor).
+        // Egyetlen, újrafelhasznált HttpClient (nem hozunk létre újat minden híváskor)
         private static readonly HttpClient client = new HttpClient
         {
             BaseAddress = new Uri(ApiBaseUrl),
@@ -31,7 +31,7 @@ namespace TechRent.WinForms
 
         private async void btnBetoltes_Click(object sender, EventArgs e)
         {
-            btnBetoltes.Enabled = false; // dupla kattintás ellen
+            btnBetoltes.Enabled = false;
             try
             {
                 using (HttpResponseMessage response = await client.GetAsync("api/devices"))
@@ -77,7 +77,6 @@ namespace TechRent.WinForms
         }
     }
 
-    // A modellosztály a bejövő adatokhoz
     public class Device
     {
         public int Id { get; set; }
