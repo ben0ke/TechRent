@@ -35,7 +35,6 @@ namespace TechRent.API.Data
             mb.Entity<Rental>(e =>
             {
                 e.ToTable("rentals");
-                // eszköz törlésekor a lezárt előzmények is törlődnek (aktívnál a controller tilt)
                 e.HasOne(r => r.Device).WithMany(d => d.Rentals).HasForeignKey(r => r.DeviceId).OnDelete(DeleteBehavior.Cascade);
                 e.HasOne(r => r.User).WithMany().HasForeignKey(r => r.UserId).OnDelete(DeleteBehavior.Restrict);
                 e.Property(r => r.FizetesiMod).HasMaxLength(20).IsRequired();
