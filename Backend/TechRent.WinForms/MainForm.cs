@@ -277,6 +277,8 @@ namespace TechRent.WinForms
                 Ui.Hiba(this, "Ez a kölcsönzés már le van zárva.");
                 return;
             }
+            if (MessageBox.Show(this, $"Visszaveszed az eszközt?\n{r.Megnevezes} ({r.Nev})", "Visszavétel",
+                    MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return;
             try
             {
                 await ApiClient.ReturnRentalAsync(r.Id);

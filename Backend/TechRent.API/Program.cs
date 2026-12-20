@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using System.Threading.RateLimiting;
 using TechRent.API.Data;
 
 // A weboldalt (Frontend/TechRent.Web) maga az API szolgálja ki, egy címen fut minden.
@@ -42,6 +43,16 @@ builder.Services
     });
 builder.Services.AddAuthorization();
 
+// jelszópróbálgatás ellen: IP-címenként 10 másodpercenként legfeljebb 5 belépési kísérlet
+builder.Services.AddRateLimiter(o =>
+{
+    o.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+    o.AddPolicy("belepes", c => RateLimitPartition.GetFixedWindowLimiter(c.Connection.RemoteIpAddress?.ToString() ?? "",
+        _ => new FixedWindowRateLimiterOptions { PermitLimit = 5, Window = TimeSpan.FromSeconds(10) }));
+    o.OnRejected = (c, t) => new ValueTask(c.HttpContext.Response.WriteAsJsonAsync(
+        new { message = "Túl sok belépési kísérlet. Várj néhány másodpercet." }, t));
+});
+
 var app = builder.Build();
 
 using (var scope = app.Services.CreateScope())
@@ -73,6 +84,7 @@ app.UseStaticFiles(new StaticFileOptions
 });
 app.UseAuthentication();
 app.UseAuthorization();
+app.UseRateLimiter();
 app.MapControllers();
 
 app.Run();

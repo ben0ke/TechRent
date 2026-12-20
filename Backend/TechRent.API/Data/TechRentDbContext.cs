@@ -19,7 +19,8 @@ namespace TechRent.API.Data
                 e.ToTable("devices");
                 e.Property(d => d.Megnevezes).HasMaxLength(100).IsRequired();
                 e.Property(d => d.Kategoria).HasMaxLength(50).IsRequired();
-                e.Property(d => d.Allapot).HasMaxLength(20).IsRequired();
+                // konkurenciajelző: ha az állapot közben megváltozott (pl. kikölcsönözték), a módosítás/törlés nem íródik felül
+                e.Property(d => d.Allapot).HasMaxLength(20).IsRequired().IsConcurrencyToken();
             });
 
             mb.Entity<User>(e =>

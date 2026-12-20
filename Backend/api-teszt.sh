@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 # API végponttesztek. Előtte indítsd el az API-t (https profil), majd: bash Backend/api-teszt.sh
+# Két futtatás között várj 10 másodpercet (a belépési korlát teszt elhasználja a keretet).
 # A teszt a saját eszközeit törli, a kölcsönzéseit visszahozza; egy egyedi teszt felhasználó marad utána.
 H=${1:-https://localhost:7275}
 J=$(mktemp -d)
@@ -134,11 +135,29 @@ keres 200 "visszahozás (admin)" admin PUT "/api/rentals/$kid2/visszahozas"
 keres 204 "kártya törlése" dolgozo DELETE "/api/payment-methods/$kartya"
 keres 404 "törölt kártya újra" dolgozo DELETE "/api/payment-methods/$kartya"
 
+echo "--- Párhuzamos kölcsönzés: 10 egyidejű kérésből pontosan 1 sikerülhet"
+printf '%s' "{\"deviceId\":$uj,\"napok\":1,\"fizetesiMod\":\"Készpénz\"}" > "$J/verseny"
+for i in $(seq 10); do
+    curl -sk -o /dev/null -w '%{http_code}\n' -b "$J/dolgozo" -H 'Content-Type: application/json' --data-binary "@$J/verseny" "$H/api/rentals" &
+done > "$J/kodok"
+wait
+nyert=$(grep -c '^201$' "$J/kodok"); vesztett=$(grep -c '^409$' "$J/kodok")
+if [ "$nyert" = 1 ] && [ "$vesztett" = 9 ]; then echo "OK    1x201 9x409  párhuzamos kölcsönzés"
+else echo "HIBA  párhuzamos kölcsönzés: $nyert db 201, $vesztett db 409"; hibak=$((hibak + 1)); fi
+keres 200 "aktív kölcsönzések" dolgozo GET "/api/rentals?aktiv=true"
+kid3=$(grep -o "\"id\":[0-9]*,\"deviceId\":$uj," "$J/body" | head -1 | grep -o '[0-9]*' | head -1)
+keres 409 "kikölcsönzött eszköz nem törölhető" admin DELETE "/api/devices/$uj"
+keres 200 "visszahozás (verseny után)" dolgozo PUT "/api/rentals/$kid3/visszahozas"
+
 echo "--- Törlés, kijelentkezés"
 keres 204 "törlés (előzménnyel)" admin DELETE "/api/devices/$uj"
 keres 404 "törölt eszköz" - GET "/api/devices/$uj"
 keres 204 "kijelentkezés" dolgozo POST /api/auth/logout
 keres 401 "me kijelentkezés után" dolgozo GET /api/auth/me
+
+echo "--- Belépési korlát (IP-címenként 10 mp alatt 5 kísérlet)"
+for i in 1 2 3 4 5; do curl -sk -o /dev/null -H 'Content-Type: application/json' --data-binary '{"email":"nincs@techrent.hu","jelszo":"rossz"}' "$H/api/auth/login"; done
+keres 429 "6. belépési kísérlet" - POST /api/auth/login '{"email":"nincs@techrent.hu","jelszo":"rossz"}'
 
 rm -rf "$J"
 echo

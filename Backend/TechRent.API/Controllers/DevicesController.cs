@@ -58,7 +58,8 @@ namespace TechRent.API.Controllers
                 return BadRequest(new { message = "Kölcsönözve állapotot csak kölcsönzéssel kaphat az eszköz." });
 
             Masol(adat, d);
-            await db.SaveChangesAsync();
+            try { await db.SaveChangesAsync(); }
+            catch (DbUpdateConcurrencyException) { return Conflict(new { message = "Az eszköz állapota közben megváltozott. Frissítsd a listát." }); }
             return DeviceDto.From(d);
         }
 
@@ -72,7 +73,8 @@ namespace TechRent.API.Controllers
                 return Conflict(new { message = "Az eszköz ki van kölcsönözve, ezért nem törölhető." });
 
             db.Devices.Remove(d);
-            await db.SaveChangesAsync();
+            try { await db.SaveChangesAsync(); }
+            catch (DbUpdateConcurrencyException) { return Conflict(new { message = "Az eszköz állapota közben megváltozott. Frissítsd a listát." }); }
             return NoContent();
         }
 

@@ -58,6 +58,7 @@ async function kolcsonzesekBetolt() {
 }
 
 async function visszahoz(r, gomb) {
+    if (!confirm(`Visszahoztad ezt az eszközt? ${r.megnevezes}`)) return;
     gomb.disabled = true;
     try {
         await api(`/api/rentals/${r.id}/visszahozas`, 'PUT');

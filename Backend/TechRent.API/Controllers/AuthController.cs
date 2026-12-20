@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
 using TechRent.API.Data;
 using TechRent.API.Dtos;
@@ -30,13 +31,15 @@ namespace TechRent.API.Controllers
             var user = new User { Nev = adat.Nev.Trim(), Email = email, Jogosultsag = Konstansok.Dolgozo };
             user.JelszoHash = hasher.HashPassword(user, adat.Jelszo);
             db.Users.Add(user);
-            await db.SaveChangesAsync();
+            try { await db.SaveChangesAsync(); }
+            catch (DbUpdateException) { return Conflict(new { message = "Ez az e-mail cím már foglalt." }); } // két egyidejű regisztráció: az egyedi index fogja meg
 
             await Bejelentkeztet(user);
             return Created("/api/auth/me", UserDto.From(user));
         }
 
         [HttpPost("login")]
+        [EnableRateLimiting("belepes")]
         public async Task<ActionResult<UserDto>> Login(LoginDto adat)
         {
             var email = adat.Email.Trim().ToLowerInvariant();

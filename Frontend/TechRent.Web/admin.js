@@ -164,6 +164,7 @@ async function fizetve(r) {
 }
 
 async function visszavesz(r) {
+    if (!confirm(`Visszaveszed az eszközt? ${r.megnevezes} (${r.nev})`)) return;
     try {
         await api(`/api/rentals/${r.id}/visszahozas`, 'PUT');
         uzenet(`Visszavéve: ${r.megnevezes}`);
