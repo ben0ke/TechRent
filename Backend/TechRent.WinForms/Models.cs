@@ -49,9 +49,40 @@ namespace TechRent.WinForms
         public string FizetesiMod { get; set; } = "";
         public string FizetesiAdat { get; set; } = "";
         public bool Fizetve { get; set; }
+        public int KesoNapok { get; set; }
+        public int KesedelmiDij { get; set; }
+        public int Fizetendo { get; set; }
 
         // a táblázat ezeket mutatja
         public string FizetveSzoveg => Fizetve ? "Fizetve" : "Fizetendő";
         public bool Lejart => VegDatum == null && Hatarido < DateTime.Now;
+
+        // aktív kölcsönzésnél csak az alapdíj rögzíthető, a késedelmi díj a visszavétel után
+        public int Rogzitheto => VegDatum != null ? Fizetendo : Fizetendo - KesedelmiDij;
+    }
+
+    public class Foglalas
+    {
+        public int Id { get; set; }
+        public string Megnevezes { get; set; } = "";
+        public string Nev { get; set; } = "";
+        public DateTime KezdoDatum { get; set; }
+        public DateTime VegDatum { get; set; }
+        public int Napok { get; set; }
+
+        public DateTime UtolsoNap => VegDatum.AddDays(-1);
+    }
+
+    public class NaploBejegyzes
+    {
+        public DateTime Idopont { get; set; }
+        public string Nev { get; set; } = "";
+        public string Muvelet { get; set; } = "";
+        public string Leiras { get; set; } = "";
+    }
+
+    public class EmlekeztetoValasz
+    {
+        public int Kuldott { get; set; }
     }
 }

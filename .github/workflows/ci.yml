@@ -1,0 +1,46 @@
+# Minden pushnál és pull requestnél: lefordítja az API-t és a WinForms appot, elindítja az API-t,
+# és lefuttatja rajta az API végponttesztet (Backend/api-teszt.sh).
+name: Build és teszt
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build-teszt:
+    # a WinForms (.NET Framework) miatt Windows gép kell
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: API fordítása
+        run: dotnet build Backend/TechRent.API/TechRent.API.csproj -c Release
+
+      - name: WinForms fordítása
+        run: dotnet build Backend/TechRent.WinForms/TechRent.WinForms.csproj -c Release
+
+      - name: API indítása
+        working-directory: Backend/TechRent.API
+        run: |
+          dotnet run -c Release --no-build --launch-profile http > ../../api.log 2>&1 &
+          for i in $(seq 60); do
+            curl -s -o /dev/null http://localhost:5082/api/devices && exit 0
+            sleep 2
+          done
+          echo "Az API nem indult el:"; cat ../../api.log; exit 1
+
+      - name: API végponttesztek
+        run: bash Backend/api-teszt.sh http://localhost:5082 Backend/TechRent.API/levelek
+
+      - name: API napló hiba esetén
+        if: failure()
+        run: cat api.log || true

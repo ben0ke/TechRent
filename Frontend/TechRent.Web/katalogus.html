@@ -57,6 +57,7 @@
                 <label class="valaszto"><input type="radio" name="fizmod" value="Bankkártya" checked><span>Bankkártya<small>Azonnal kifizetve, mentett kártyával</small></span></label>
                 <label class="valaszto"><input type="radio" name="fizmod" value="Átutalás"><span>Átutalás<small>8 napon belül, a számlán szereplő adatokkal</small></span></label>
                 <label class="valaszto"><input type="radio" name="fizmod" value="Készpénz"><span>Készpénz<small>Az eszköz átvételekor, az ügyfélszolgálaton</small></span></label>
+                <label class="valaszto" id="kOnline" hidden><input type="radio" name="fizmod" value="Online"><span>Online fizetés<small>Stripe fizetési oldal, teszt módban (pl. 4242 4242 4242 4242)</small></span></label>
             </fieldset>
 
             <div id="kKartyaResz" class="mezo">
@@ -73,7 +74,36 @@
             </div>
         </form>
     </dialog>
-    </main>
+
+    <dialog id="foglalasAblak" class="ablak" aria-labelledby="fCim">
+        <form id="foglalasForm" novalidate>
+            <h2 id="fCim">Előfoglalás</h2>
+            <p class="ablak-eszkoz"><strong id="fEszkoz"></strong> <span id="fNapiDij" class="halvany"></span></p>
+            <div class="hiba" id="fHiba" role="alert"></div>
+            <p class="halvany kicsi">Lefoglalhatod az eszközt egy későbbi időszakra. A kezdő naptól a Kölcsönzöm gombbal veheted át, addig más nem kölcsönözheti erre az időre.</p>
+
+            <div class="kartya-sor">
+                <div class="mezo">
+                    <label for="fKezd">Kezdő nap</label>
+                    <input type="date" id="fKezd" required>
+                </div>
+                <div class="mezo">
+                    <label for="fNapok">Időtartam (nap)</label>
+                    <input type="number" id="fNapok" min="1" max="30" value="3" required>
+                </div>
+            </div>
+
+            <div class="mezo">
+                <span class="cimke">Foglalt időszakok</span>
+                <ul id="fFoglalt" class="foglalt-lista"></ul>
+            </div>
+
+            <div class="ablak-gombok">
+                <button type="button" class="gomb" id="fMegse">Mégse</button>
+                <button type="submit" class="gomb gomb-fo" id="fOk">Előfoglalás</button>
+            </div>
+        </form>
+    </dialog>
 
     <script src="api.js"></script>
     <script src="app.js"></script>

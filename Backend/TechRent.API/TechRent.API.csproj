@@ -1,9 +1,11 @@
-﻿<Project Sdk="Microsoft.NET.Sdk.Web">
+<Project Sdk="Microsoft.NET.Sdk.Web">
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <RootNamespace>TechRent.API</RootNamespace>
+    <!-- a Stripe kulcs és az SMTP jelszó ide kerül, nem a repóba: dotnet user-secrets set "Stripe:TitkosKulcs" "sk_test_..." -->
+    <UserSecretsId>techrent-api-7275</UserSecretsId>
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="10.0.16" />

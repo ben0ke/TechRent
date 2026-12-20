@@ -41,6 +41,7 @@ namespace TechRent.API.Controllers
             var d = new Device();
             Masol(adat, d);
             db.Devices.Add(d);
+            db.Naploz(User, "Új eszköz", $"{d.Megnevezes} ({d.Kategoria}, {d.NapiDij} Ft/nap)");
             await db.SaveChangesAsync();
             return CreatedAtAction(nameof(Get), new { id = d.Id }, DeviceDto.From(d));
         }
@@ -58,6 +59,7 @@ namespace TechRent.API.Controllers
                 return BadRequest(new { message = "Kölcsönözve állapotot csak kölcsönzéssel kaphat az eszköz." });
 
             Masol(adat, d);
+            db.Naploz(User, "Eszköz módosítása", $"#{d.Id} {d.Megnevezes} ({d.Kategoria}, {d.NapiDij} Ft/nap, {d.Allapot})");
             try { await db.SaveChangesAsync(); }
             catch (DbUpdateConcurrencyException) { return Conflict(new { message = "Az eszköz állapota közben megváltozott. Frissítsd a listát." }); }
             return DeviceDto.From(d);
@@ -73,6 +75,7 @@ namespace TechRent.API.Controllers
                 return Conflict(new { message = "Az eszköz ki van kölcsönözve, ezért nem törölhető." });
 
             db.Devices.Remove(d);
+            db.Naploz(User, "Eszköz törlése", $"#{d.Id} {d.Megnevezes}");
             try { await db.SaveChangesAsync(); }
             catch (DbUpdateConcurrencyException) { return Conflict(new { message = "Az eszköz állapota közben megváltozott. Frissítsd a listát." }); }
             return NoContent();

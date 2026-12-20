@@ -67,7 +67,12 @@ namespace TechRent.API.Data
                 R(sony, dolgozo, 12, 2, Konstansok.Atutalas, 10),
                 R(macbook, admin, 9, 1, Konstansok.Keszpenz, 8));
 
+            // előfoglalás: a Sony kamera 5 nap múlva 3 napra
+            var foglalasNap = most.Date.AddDays(5);
+            db.Reservations.Add(new Reservation { Device = sony, User = dolgozo, KezdoDatum = foglalasNap, VegDatum = foglalasNap.AddDays(3), Letrehozva = most });
+
             db.Users.AddRange(admin, dolgozo);
+            db.Naploz(null, "Rendszer", "Indítás", "Az adatbázis létrejött a kezdő adatokkal.");
             db.SaveChanges();
         }
     }

@@ -56,6 +56,16 @@ function ft(osszeg) {
     return osszeg.toLocaleString('hu-HU') + ' Ft';
 }
 
+function datumNap(iso) {
+    return iso ? new Date(iso).toLocaleDateString('hu-HU') : '–';
+}
+
+// előfoglalás napjai: a szerver UTC éjfélként tárolja őket, a vég kizáró (a következő nap éjfél)
+function foglalasNap(iso, utolso = false) {
+    const d = new Date(new Date(iso) - (utolso ? 86400000 : 0));
+    return d.toLocaleDateString('hu-HU', { timeZone: 'UTC' });
+}
+
 function datum(iso) {
     return iso ? new Date(iso).toLocaleString('hu-HU', { dateStyle: 'short', timeStyle: 'short' }) : '–';
 }
@@ -125,6 +135,23 @@ function temaGomb() {
     });
     felirat();
     return gomb;
+}
+
+function fizetveJelveny(r) {
+    return el('span', { className: 'jelveny ' + (r.fizetve ? 'jelveny-ok' : 'jelveny-var'), textContent: r.fizetve ? 'Fizetve' : 'Fizetendő' });
+}
+
+// szerver beállítások (pl. be van-e kapcsolva az online fizetés), egyszer kérjük le
+let beallitasIgeret;
+function beallitasok() {
+    beallitasIgeret ??= api('/api/rendszer/beallitasok').catch(() => ({ onlineFizetes: false, kesedelmiSzazalek: 150, maxElore: 90 }));
+    return beallitasIgeret;
+}
+
+// átirányítás a Stripe fizetési oldalára; visszatérés a Fiókom oldalra
+async function onlineFizet(rentalId) {
+    const { url } = await api(`/api/rentals/${rentalId}/online-fizetes`, 'POST');
+    location.href = url;
 }
 
 // hátralévő idő a határidőig, pl. "még 3 nap" vagy "2 napja lejárt"

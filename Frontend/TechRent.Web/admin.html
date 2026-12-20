@@ -60,16 +60,47 @@
         <section class="szekcio">
             <div class="sor">
                 <h2>Kölcsönzések</h2>
-                <label class="jelolo"><input type="checkbox" id="csakAktiv" checked> Csak aktív</label>
+                <span class="kartya-gombok">
+                    <label class="jelolo"><input type="checkbox" id="csakAktiv" checked> Csak aktív</label>
+                    <button type="button" class="gomb gomb-kicsi" id="emlekeztetoGomb">Emlékeztetők küldése most</button>
+                </span>
             </div>
             <div class="doboz tabla-keret">
                 <table>
                     <thead>
-                        <tr><th>Eszköz</th><th>Felhasználó</th><th>Kezdete</th><th>Határidő</th><th>Vége</th><th>Fizetés</th><th class="szam">Összeg</th><th>Fizetve?</th><th></th></tr>
+                        <tr><th>Eszköz</th><th>Felhasználó</th><th>Kezdete</th><th>Határidő</th><th>Vége</th><th>Fizetés</th><th class="szam">Összeg</th><th class="szam">Késedelmi díj</th><th>Fizetve?</th><th></th></tr>
                     </thead>
                     <tbody id="kolcsonzesTabla"></tbody>
                 </table>
             </div>
+        </section>
+
+        <section class="szekcio">
+            <h2>Előfoglalások</h2>
+            <div class="doboz tabla-keret">
+                <table>
+                    <thead>
+                        <tr><th>Eszköz</th><th>Felhasználó</th><th>Kezdő nap</th><th>Utolsó nap</th><th>Nap</th><th></th></tr>
+                    </thead>
+                    <tbody id="foglalasTabla"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="szekcio">
+            <div class="sor">
+                <h2>Napló</h2>
+                <button type="button" class="gomb gomb-kicsi" id="naploFrissit">Frissítés</button>
+            </div>
+            <div class="doboz tabla-keret naplo-keret">
+                <table>
+                    <thead>
+                        <tr><th>Időpont</th><th>Felhasználó</th><th>Művelet</th><th>Részletek</th></tr>
+                    </thead>
+                    <tbody id="naploTabla"></tbody>
+                </table>
+            </div>
+            <p class="halvany kicsi">Az utolsó 200 bejegyzés: belépések, kölcsönzések, befizetések, eszközmódosítások.</p>
         </section>
     </main>
 

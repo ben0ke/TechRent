@@ -63,6 +63,18 @@ namespace TechRent.WinForms
         public static Task MarkPaidAsync(int id) =>
             SendAsync<object>(HttpMethod.Put, "api/rentals/" + id + "/fizetve");
 
+        public static Task<List<Foglalas>> GetReservationsAsync() =>
+            SendAsync<List<Foglalas>>(HttpMethod.Get, "api/reservations");
+
+        public static Task DeleteReservationAsync(int id) =>
+            SendAsync<object>(HttpMethod.Delete, "api/reservations/" + id);
+
+        public static Task<List<NaploBejegyzes>> GetNaploAsync() =>
+            SendAsync<List<NaploBejegyzes>>(HttpMethod.Get, "api/rendszer/naplo");
+
+        public static Task<EmlekeztetoValasz> SendRemindersAsync() =>
+            SendAsync<EmlekeztetoValasz>(HttpMethod.Post, "api/rendszer/emlekezteto");
+
         private static async Task<T> SendAsync<T>(HttpMethod method, string url, object body = null)
         {
             var req = new HttpRequestMessage(method, url);

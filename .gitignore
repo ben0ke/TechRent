@@ -431,3 +431,6 @@ FodyWeavers.xsd
 *.db
 *.db-shm
 *.db-wal
+
+# fejlesztéskor a kimenő e-mailek ide kerülnek .eml fájlként
+levelek/

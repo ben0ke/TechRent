@@ -35,12 +35,13 @@
             <div class="doboz tabla-keret">
                 <table>
                     <thead>
-                        <tr><th>Eszköz</th><th>Kezdete</th><th>Határidő</th><th>Hátralévő idő</th><th>Fizetés</th><th class="szam">Összeg</th><th>Fizetve?</th><th></th></tr>
+                        <tr><th>Eszköz</th><th>Kezdete</th><th>Határidő</th><th>Hátralévő idő</th><th>Fizetés</th><th class="szam">Összeg</th><th class="szam">Késedelmi díj</th><th>Fizetve?</th><th></th></tr>
                     </thead>
                     <tbody id="aktivTabla"></tbody>
                 </table>
             </div>
-            <p class="halvany kicsi">Átutalásnál 8 napon belül, készpénznél az átvételkor kell fizetni. A befizetést a rendszergazda rögzíti.</p>
+            <p class="halvany kicsi">Átutalásnál 8 napon belül, készpénznél az átvételkor kell fizetni. A befizetést a rendszergazda rögzíti.
+                Késés esetén minden megkezdett napra a napi díj <span id="kesSzazalek">150</span>%-a a késedelmi díj, ezt a visszahozás után kell rendezni.</p>
         </section>
 
         <section class="szekcio">
@@ -48,11 +49,24 @@
             <div class="doboz tabla-keret">
                 <table>
                     <thead>
-                        <tr><th>Eszköz</th><th>Időszak</th><th>Nap</th><th>Fizetés</th><th class="szam">Összeg</th><th>Fizetve?</th></tr>
+                        <tr><th>Eszköz</th><th>Időszak</th><th>Nap</th><th>Fizetés</th><th class="szam">Összeg</th><th class="szam">Késedelmi díj</th><th>Fizetve?</th><th></th></tr>
                     </thead>
                     <tbody id="korabbiTabla"></tbody>
                 </table>
             </div>
+        </section>
+
+        <section class="szekcio">
+            <h2>Előfoglalásaim</h2>
+            <div class="doboz tabla-keret">
+                <table>
+                    <thead>
+                        <tr><th>Eszköz</th><th>Kezdő nap</th><th>Utolsó nap</th><th>Nap</th><th></th></tr>
+                    </thead>
+                    <tbody id="foglalasTabla"></tbody>
+                </table>
+            </div>
+            <p class="halvany kicsi">A kezdő naptól a katalógusban a Kölcsönzöm gombbal veheted át az eszközt.</p>
         </section>
 
         <section class="szekcio">

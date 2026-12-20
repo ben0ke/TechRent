@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Új jelszó – TechRent</title>
+    <link rel="icon" href="img/favicon.ico">
+    <link rel="stylesheet" href="style.css">
+    <script src="tema.js"></script>
+</head>
+<body>
+    <header class="fejlec">
+        <div class="fejlec-belso">
+            <a class="logo" href="index.html"><img src="img/ikon.png" alt="" width="36" height="36"><span>Tech<b>Rent</b></span></a>
+            <nav id="nav"><a href="katalogus.html">Katalógus</a></nav>
+        </div>
+    </header>
+
+    <main class="auth">
+        <img class="auth-logo" src="img/logo.png" alt="TechRent">
+        <h1>Új jelszó</h1>
+        <div class="hiba" id="hiba" role="alert"></div>
+        <div class="siker-doboz" id="siker" role="status"></div>
+        <form id="form" novalidate>
+            <div class="mezo">
+                <label for="jelszo">Új jelszó (legalább 6 karakter)</label>
+                <input type="password" id="jelszo" autocomplete="new-password" minlength="6" required>
+            </div>
+            <div class="mezo">
+                <label for="jelszo2">Új jelszó még egyszer</label>
+                <input type="password" id="jelszo2" autocomplete="new-password" required>
+            </div>
+            <button type="submit" class="gomb gomb-fo" id="gomb">Jelszó mentése</button>
+        </form>
+
+        <p class="lablec"><a href="login.html">Belépés</a></p>
+    </main>
+
+    <script src="api.js"></script>
+    <script>
+        navRajzol(null);
+        const hiba = document.getElementById('hiba');
+        const siker = document.getElementById('siker');
+        const gomb = document.getElementById('gomb');
+
+        function mutat(doboz, szoveg) {
+            hiba.style.display = siker.style.display = 'none';
+            doboz.textContent = szoveg;
+            doboz.style.display = 'block';
+        }
+
+        const token = new URLSearchParams(location.search).get('token');
+        if (!token) {
+            mutat(hiba, 'Hiányzik a token. Nyisd meg újra a levélben kapott linket.');
+            gomb.disabled = true;
+        }
+
+        document.getElementById('form').addEventListener('submit', async e => {
+            e.preventDefault();
+            const jelszo = document.getElementById('jelszo').value;
+            if (jelszo.length < 6) return mutat(hiba, 'A jelszó legalább 6 karakter legyen.');
+            if (jelszo !== document.getElementById('jelszo2').value) return mutat(hiba, 'A két jelszó nem egyezik.');
+            gomb.disabled = true;
+            try {
+                const v = await api('/api/auth/uj-jelszo', 'POST', { token, jelszo });
+                mutat(siker, v.message);
+                document.getElementById('form').hidden = true;
+            } catch (err) {
+                mutat(hiba, err.message);
+                gomb.disabled = false;
+            }
+        });
+    </script>
+</body>
+</html>

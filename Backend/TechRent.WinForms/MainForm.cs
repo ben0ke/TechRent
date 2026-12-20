@@ -22,6 +22,9 @@ namespace TechRent.WinForms
         private readonly DataGridView gridKolcsonzes = Ui.Racs();
         private readonly CheckBox chkAktiv = new CheckBox { Text = "Csak aktív", Checked = true, AutoSize = true, Margin = new Padding(0, 7, 16, 0) };
 
+        private readonly DataGridView gridFoglalas = Ui.Racs();
+        private readonly DataGridView gridNaplo = Ui.Racs();
+
         public bool Kijelentkezett { get; private set; }
 
         public MainForm()
@@ -31,35 +34,37 @@ namespace TechRent.WinForms
             MinimumSize = new Size(1080, 480);
 
             // saját fülsor a TabControl helyett: az sötét módban nem színezhető
-            var eszkozLap = EszkozFul();
-            var kolcsonzesLap = KolcsonzesFul();
-            var tartalom = new Panel { Dock = DockStyle.Fill };
-            tartalom.Controls.Add(eszkozLap);
-            tartalom.Controls.Add(kolcsonzesLap);
-
-            var btnEszkozok = Ui.Gomb("Eszközök", true);
-            var btnKolcsonzesek = Ui.Gomb("Kölcsönzések");
-            async System.Threading.Tasks.Task Valt(bool eszkozok)
+            var lapok = new[]
             {
-                eszkozLap.Visible = eszkozok;
-                kolcsonzesLap.Visible = !eszkozok;
-                btnEszkozok.Tag = eszkozok ? "kiemelt" : null;
-                btnKolcsonzesek.Tag = eszkozok ? null : "kiemelt";
-                Ui.Alkalmaz(btnEszkozok);
-                Ui.Alkalmaz(btnKolcsonzesek);
-                if (eszkozok) await EszkozokBetolt();
-                else await KolcsonzesekBetolt();
-            }
-            btnEszkozok.Click += async (s, e) => await Valt(true);
-            btnKolcsonzesek.Click += async (s, e) => await Valt(false);
+                (Gomb: Ui.Gomb("Eszközök", true), Lap: EszkozFul(), Betolt: (Func<System.Threading.Tasks.Task>)EszkozokBetolt),
+                (Gomb: Ui.Gomb("Kölcsönzések"), Lap: KolcsonzesFul(), Betolt: (Func<System.Threading.Tasks.Task>)KolcsonzesekBetolt),
+                (Gomb: Ui.Gomb("Előfoglalások"), Lap: FoglalasFul(), Betolt: (Func<System.Threading.Tasks.Task>)FoglalasokBetolt),
+                (Gomb: Ui.Gomb("Napló"), Lap: NaploFul(), Betolt: (Func<System.Threading.Tasks.Task>)NaploBetolt)
+            };
+            var tartalom = new Panel { Dock = DockStyle.Fill };
             var fulek = new FlowLayoutPanel { Dock = DockStyle.Top, Height = 46, Padding = new Padding(12, 10, 0, 0), WrapContents = false };
-            fulek.Controls.Add(btnEszkozok);
-            fulek.Controls.Add(btnKolcsonzesek);
+            async System.Threading.Tasks.Task Valt(int melyik)
+            {
+                for (int i = 0; i < lapok.Length; i++)
+                {
+                    lapok[i].Lap.Visible = i == melyik;
+                    lapok[i].Gomb.Tag = i == melyik ? "kiemelt" : null;
+                    Ui.Alkalmaz(lapok[i].Gomb);
+                }
+                await lapok[melyik].Betolt();
+            }
+            for (int i = 0; i < lapok.Length; i++)
+            {
+                int index = i;
+                tartalom.Controls.Add(lapok[i].Lap);
+                fulek.Controls.Add(lapok[i].Gomb);
+                lapok[i].Gomb.Click += async (s, e) => await Valt(index);
+            }
 
             Controls.Add(tartalom);
             Controls.Add(fulek);
             Controls.Add(Fejlec());
-            Load += async (s, e) => await Valt(true);
+            Load += async (s, e) => await Valt(0);
         }
 
         private Control Fejlec()
@@ -165,6 +170,8 @@ namespace TechRent.WinForms
             Ui.Oszlop(gridKolcsonzes, "VegDatum", "Vége", 110, "g").DefaultCellStyle.NullValue = "–";
             Ui.Oszlop(gridKolcsonzes, "FizetesiAdat", "Fizetés", 110);
             Ui.Oszlop(gridKolcsonzes, "Osszeg", "Összeg", 80, "#,0' Ft'").DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleRight;
+            var kes = Ui.Oszlop(gridKolcsonzes, "KesedelmiDij", "Késedelmi díj", 85, "#,0' Ft';;'–'");
+            kes.DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleRight;
             Ui.Oszlop(gridKolcsonzes, "FizetveSzoveg", "Fizetve?", 75);
             // lejárt határidő pirossal, fizetési állapot zöld / narancs
             gridKolcsonzes.CellFormatting += (s, e) =>
@@ -172,7 +179,7 @@ namespace TechRent.WinForms
                 if (!(gridKolcsonzes.Rows[e.RowIndex].DataBoundItem is Rental r)) return;
                 var nev = gridKolcsonzes.Columns[e.ColumnIndex].Name;
                 Color? szin = null;
-                if (nev == "Hatarido" && r.Lejart) szin = Ui.Piros;
+                if ((nev == "Hatarido" && r.Lejart) || (nev == "KesedelmiDij" && r.KesedelmiDij > 0)) szin = Ui.Piros;
                 if (nev == "FizetveSzoveg") szin = r.Fizetve ? Ui.Zold : Ui.Narancs;
                 if (szin != null) e.CellStyle.ForeColor = e.CellStyle.SelectionForeColor = szin.Value;
             };
@@ -180,17 +187,120 @@ namespace TechRent.WinForms
             var btnVissza = Ui.Gomb("Visszavétel", true);
             var btnFizetve = Ui.Gomb("Befizetés rögzítése");
             var btnFrissit = Ui.Gomb("Frissítés");
+            var btnEmlekezteto = Ui.Gomb("Emlékeztetők küldése");
+            btnEmlekezteto.Click += async (s, e) => await Emlekeztetok();
             chkAktiv.CheckedChanged += async (s, e) => await KolcsonzesekBetolt();
             btnFrissit.Click += async (s, e) => await KolcsonzesekBetolt();
             btnVissza.Click += async (s, e) => await Visszavetel();
             btnFizetve.Click += async (s, e) => await Befizetes();
 
             var eszkoztar = new FlowLayoutPanel { Dock = DockStyle.Top, Height = 44, WrapContents = false };
-            eszkoztar.Controls.AddRange(new Control[] { chkAktiv, btnVissza, btnFizetve, btnFrissit });
+            eszkoztar.Controls.AddRange(new Control[] { chkAktiv, btnVissza, btnFizetve, btnEmlekezteto, btnFrissit });
 
             lap.Controls.Add(gridKolcsonzes);
             lap.Controls.Add(eszkoztar);
             return lap;
+        }
+
+        private Panel FoglalasFul()
+        {
+            var lap = new Panel { Dock = DockStyle.Fill, Padding = new Padding(12, 4, 12, 12) };
+            Ui.Oszlop(gridFoglalas, "Megnevezes", "Eszköz", 180);
+            Ui.Oszlop(gridFoglalas, "Nev", "Felhasználó", 130);
+            Ui.Oszlop(gridFoglalas, "KezdoDatum", "Kezdő nap", 100, "d");
+            Ui.Oszlop(gridFoglalas, "UtolsoNap", "Utolsó nap", 100, "d");
+            Ui.Oszlop(gridFoglalas, "Napok", "Nap", 50);
+
+            var btnLemond = Ui.Gomb("Lemondás");
+            btnLemond.Tag = "veszely";
+            var btnFrissit = Ui.Gomb("Frissítés");
+            btnLemond.Click += async (s, e) => await FoglalasLemondas();
+            btnFrissit.Click += async (s, e) => await FoglalasokBetolt();
+
+            var eszkoztar = new FlowLayoutPanel { Dock = DockStyle.Top, Height = 44, WrapContents = false };
+            eszkoztar.Controls.AddRange(new Control[] { btnLemond, btnFrissit });
+            lap.Controls.Add(gridFoglalas);
+            lap.Controls.Add(eszkoztar);
+            return lap;
+        }
+
+        private Panel NaploFul()
+        {
+            var lap = new Panel { Dock = DockStyle.Fill, Padding = new Padding(12, 4, 12, 12) };
+            Ui.Oszlop(gridNaplo, "Idopont", "Időpont", 110, "g");
+            Ui.Oszlop(gridNaplo, "Nev", "Felhasználó", 110);
+            Ui.Oszlop(gridNaplo, "Muvelet", "Művelet", 120);
+            Ui.Oszlop(gridNaplo, "Leiras", "Részletek", 330);
+
+            var btnFrissit = Ui.Gomb("Frissítés");
+            btnFrissit.Click += async (s, e) => await NaploBetolt();
+            var eszkoztar = new FlowLayoutPanel { Dock = DockStyle.Top, Height = 44, WrapContents = false };
+            eszkoztar.Controls.AddRange(new Control[] { btnFrissit, Ui.Felirat("Az utolsó 200 bejegyzés") });
+            lap.Controls.Add(gridNaplo);
+            lap.Controls.Add(eszkoztar);
+            return lap;
+        }
+
+        private async System.Threading.Tasks.Task FoglalasokBetolt()
+        {
+            try
+            {
+                var lista = await ApiClient.GetReservationsAsync();
+                foreach (var f in lista)
+                {
+                    f.KezdoDatum = f.KezdoDatum.ToLocalTime();
+                    f.VegDatum = f.VegDatum.ToLocalTime();
+                }
+                gridFoglalas.DataSource = lista;
+            }
+            catch (ApiException ex)
+            {
+                HibaKezel(ex);
+            }
+        }
+
+        private async System.Threading.Tasks.Task FoglalasLemondas()
+        {
+            if (!(gridFoglalas.CurrentRow?.DataBoundItem is Foglalas f)) return;
+            if (MessageBox.Show(this, $"Lemondod az előfoglalást?\n{f.Megnevezes} ({f.Nev}), {f.KezdoDatum:d}", "Lemondás",
+                    MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return;
+            try
+            {
+                await ApiClient.DeleteReservationAsync(f.Id);
+                await FoglalasokBetolt();
+            }
+            catch (ApiException ex)
+            {
+                HibaKezel(ex);
+            }
+        }
+
+        private async System.Threading.Tasks.Task NaploBetolt()
+        {
+            try
+            {
+                var lista = await ApiClient.GetNaploAsync();
+                foreach (var n in lista) n.Idopont = n.Idopont.ToLocalTime();
+                gridNaplo.DataSource = lista;
+            }
+            catch (ApiException ex)
+            {
+                HibaKezel(ex);
+            }
+        }
+
+        private async System.Threading.Tasks.Task Emlekeztetok()
+        {
+            try
+            {
+                var v = await ApiClient.SendRemindersAsync();
+                MessageBox.Show(this, v.Kuldott == 0 ? "Nincs kiküldendő emlékeztető." : v.Kuldott + " emlékeztető e-mail elküldve.",
+                    "Emlékeztetők", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            }
+            catch (ApiException ex)
+            {
+                HibaKezel(ex);
+            }
         }
 
         private async System.Threading.Tasks.Task EszkozokBetolt()
@@ -293,12 +403,12 @@ namespace TechRent.WinForms
         private async System.Threading.Tasks.Task Befizetes()
         {
             if (!(gridKolcsonzes.CurrentRow?.DataBoundItem is Rental r)) return;
-            if (r.Fizetve)
+            if (r.Rogzitheto <= 0)
             {
-                Ui.Hiba(this, "Ez a kölcsönzés már ki van fizetve.");
+                Ui.Hiba(this, r.Fizetve ? "Ez a kölcsönzés már ki van fizetve." : "Az alapdíj ki van fizetve. A késedelmi díj a visszavétel után rögzíthető.");
                 return;
             }
-            if (MessageBox.Show(this, $"Rögzíted a befizetést?\n{r.Nev}: {r.Osszeg:#,0} Ft ({r.FizetesiMod})", "Befizetés",
+            if (MessageBox.Show(this, $"Rögzíted a befizetést?\n{r.Nev}: {r.Rogzitheto:#,0} Ft ({r.FizetesiMod})", "Befizetés",
                     MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return;
             try
             {

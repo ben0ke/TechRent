@@ -7,5 +7,9 @@ namespace TechRent.API.Models
         public string Email { get; set; } = string.Empty;
         public string JelszoHash { get; set; } = string.Empty;
         public string Jogosultsag { get; set; } = Konstansok.Dolgozo;
+
+        // elfelejtett jelszó: csak a token SHA-256 hash-ét tároljuk, 1 óráig érvényes
+        public string? JelszoTokenHash { get; set; }
+        public DateTime? JelszoTokenLejar { get; set; }
     }
 }

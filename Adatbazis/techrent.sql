@@ -7,6 +7,8 @@ START TRANSACTION;
 CREATE DATABASE IF NOT EXISTS `techrent` DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_hungarian_ci;
 USE `techrent`;
 
+DROP TABLE IF EXISTS `naplo`;
+DROP TABLE IF EXISTS `reservations`;
 DROP TABLE IF EXISTS `rentals`;
 DROP TABLE IF EXISTS `payment_methods`;
 DROP TABLE IF EXISTS `devices`;
@@ -27,8 +29,11 @@ CREATE TABLE `users` (
   `Email` varchar(100) NOT NULL,
   `JelszoHash` varchar(255) NOT NULL,
   `Jogosultsag` enum('Admin','Dolgozo') NOT NULL DEFAULT 'Dolgozo',
+  `JelszoTokenHash` varchar(64) NULL,   -- elfelejtett jelszó: a token SHA-256 hash-e
+  `JelszoTokenLejar` datetime NULL,
   PRIMARY KEY (`Id`),
-  UNIQUE KEY `IX_users_Email` (`Email`)
+  UNIQUE KEY `IX_users_Email` (`Email`),
+  KEY `IX_users_JelszoTokenHash` (`JelszoTokenHash`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_hungarian_ci;
 
 -- VegDatum NULL = a kölcsönzés még aktív
@@ -42,12 +47,43 @@ CREATE TABLE `rentals` (
   `Osszeg` int NOT NULL,
   `FizetesiMod` varchar(20) NOT NULL,
   `FizetesiAdat` varchar(60) NOT NULL,
-  `Fizetve` tinyint(1) NOT NULL,
+  `Fizetve` tinyint(1) NOT NULL,                -- az alapdíj ki van-e fizetve
+  `KesedelmiDij` int NOT NULL DEFAULT 0,        -- visszahozáskor: napi díj x megkezdett késési nap x 150%
+  `KesedelmiFizetve` tinyint(1) NOT NULL DEFAULT 0,
+  `EmlekeztetoKuldve` tinyint(1) NOT NULL DEFAULT 0,
+  `OnlineFizetesId` varchar(255) NULL,          -- az utoljára elszámolt Stripe fizetés azonosítója
   PRIMARY KEY (`Id`),
   KEY `IX_rentals_DeviceId` (`DeviceId`),
   KEY `IX_rentals_UserId` (`UserId`),
   CONSTRAINT `FK_rentals_devices_DeviceId` FOREIGN KEY (`DeviceId`) REFERENCES `devices` (`Id`) ON DELETE CASCADE,
   CONSTRAINT `FK_rentals_users_UserId` FOREIGN KEY (`UserId`) REFERENCES `users` (`Id`) ON DELETE RESTRICT
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_hungarian_ci;
+
+-- előfoglalás: [KezdoDatum, VegDatum) időszak, a vég kizáró
+CREATE TABLE `reservations` (
+  `Id` int NOT NULL AUTO_INCREMENT,
+  `DeviceId` int NOT NULL,
+  `UserId` int NOT NULL,
+  `KezdoDatum` datetime NOT NULL,
+  `VegDatum` datetime NOT NULL,
+  `Letrehozva` datetime NOT NULL,
+  PRIMARY KEY (`Id`),
+  KEY `IX_reservations_DeviceId_VegDatum` (`DeviceId`, `VegDatum`),
+  KEY `IX_reservations_UserId` (`UserId`),
+  CONSTRAINT `FK_reservations_devices_DeviceId` FOREIGN KEY (`DeviceId`) REFERENCES `devices` (`Id`) ON DELETE CASCADE,
+  CONSTRAINT `FK_reservations_users_UserId` FOREIGN KEY (`UserId`) REFERENCES `users` (`Id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_hungarian_ci;
+
+-- napló: UserId-re nincs idegen kulcs, hogy a bejegyzés a felhasználó törlése után is megmaradjon
+CREATE TABLE `naplo` (
+  `Id` int NOT NULL AUTO_INCREMENT,
+  `Idopont` datetime NOT NULL,
+  `UserId` int NULL,
+  `Nev` varchar(100) NOT NULL,
+  `Muvelet` varchar(40) NOT NULL,
+  `Leiras` varchar(300) NOT NULL,
+  PRIMARY KEY (`Id`),
+  KEY `IX_naplo_Idopont` (`Idopont`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_hungarian_ci;
 
 CREATE TABLE `payment_methods` (

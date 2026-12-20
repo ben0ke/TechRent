@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using System.Threading.RateLimiting;
 using TechRent.API.Data;
+using TechRent.API.Services;
 
 // A weboldalt (Frontend/TechRent.Web) maga az API szolgálja ki, egy címen fut minden.
 var builder = WebApplication.CreateBuilder(new WebApplicationOptions
@@ -24,6 +25,11 @@ builder.Services.AddControllers()
             .FirstOrDefault(m => m.Length > 0) ?? "Hibás adatformátum.";
         return new BadRequestObjectResult(new { message = uzenet });
     });
+
+builder.Services.AddSingleton<EmailKuldo>();
+builder.Services.AddSingleton<Emlekezteto>();
+builder.Services.AddHostedService(sp => sp.GetRequiredService<Emlekezteto>());
+builder.Services.AddHttpClient<OnlineFizetes>();
 
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
@@ -49,8 +55,10 @@ builder.Services.AddRateLimiter(o =>
     o.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
     o.AddPolicy("belepes", c => RateLimitPartition.GetFixedWindowLimiter(c.Connection.RemoteIpAddress?.ToString() ?? "",
         _ => new FixedWindowRateLimiterOptions { PermitLimit = 5, Window = TimeSpan.FromSeconds(10) }));
+    o.AddPolicy("jelszo", c => RateLimitPartition.GetFixedWindowLimiter(c.Connection.RemoteIpAddress?.ToString() ?? "",
+        _ => new FixedWindowRateLimiterOptions { PermitLimit = 5, Window = TimeSpan.FromSeconds(10) }));
     o.OnRejected = (c, t) => new ValueTask(c.HttpContext.Response.WriteAsJsonAsync(
-        new { message = "Túl sok belépési kísérlet. Várj néhány másodpercet." }, t));
+        new { message = "Túl sok kísérlet. Várj néhány másodpercet." }, t));
 });
 
 var app = builder.Build();
@@ -58,8 +66,16 @@ var app = builder.Build();
 using (var scope = app.Services.CreateScope())
 {
     var db = scope.ServiceProvider.GetRequiredService<TechRentDbContext>();
-    // shortcut: EnsureCreated nem frissíti a meglévő sémát;
-    db.Database.EnsureCreated();
+    // shortcut: EnsureCreated nem frissíti a meglévő sémát, ezért régi sémájú adatbázisnál újra létrehozzuk
+    // (a bemutató adatok elvesznek); éles rendszerhez EF Core migrációk kellenek
+    const int semaVerzio = 2;
+    if (File.Exists(dbPath) && SemaVerzio(db) != semaVerzio)
+    {
+        app.Logger.LogWarning("Régi adatbázis séma, az adatbázis újra létrejön a kezdő adatokkal.");
+        db.Database.EnsureDeleted();
+    }
+    if (db.Database.EnsureCreated())
+        db.Database.ExecuteSqlRaw($"PRAGMA user_version = {semaVerzio}");
     DbSeeder.Seed(db);
 }
 
@@ -88,3 +104,14 @@ app.UseRateLimiter();
 app.MapControllers();
 
 app.Run();
+
+static long SemaVerzio(TechRentDbContext db)
+{
+    var con = db.Database.GetDbConnection();
+    con.Open();
+    using var cmd = con.CreateCommand();
+    cmd.CommandText = "PRAGMA user_version";
+    var v = (long)cmd.ExecuteScalar()!;
+    con.Close();
+    return v;
+}

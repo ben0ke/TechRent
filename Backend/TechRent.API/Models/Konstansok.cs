@@ -13,9 +13,12 @@ namespace TechRent.API.Models
         public const string Bankkartya = "Bankkártya";
         public const string Atutalas = "Átutalás";
         public const string Keszpenz = "Készpénz";
-        public static readonly string[] FizetesiModok = { Bankkartya, Atutalas, Keszpenz };
+        public const string Online = "Online";       // Stripe teszt mód, csak ha be van állítva a kulcs
+        public static readonly string[] FizetesiModok = { Bankkartya, Atutalas, Keszpenz, Online };
 
         public const int MaxNapok = 30;
+        public const int MaxElore = 90;              // előfoglalás legfeljebb ennyi nappal előre
+        public const int KesedelmiSzazalek = 150;    // késésnél a napi díj 150%-a minden megkezdett napra
 
         public static readonly string[] Allapotok = { Elerheto, Kolcsonozve, Szervizben };
 

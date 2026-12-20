@@ -131,7 +131,7 @@ async function kolcsonzesekBetolt() {
     const tbody = document.getElementById('kolcsonzesTabla');
     try {
         const lista = await api('/api/rentals' + (csakAktiv.checked ? '?aktiv=true' : ''));
-        if (lista.length === 0) return uresSor(tbody, 9, 'Nincs kölcsönzés.');
+        if (lista.length === 0) return uresSor(tbody, 10, 'Nincs kölcsönzés.');
         tbody.replaceChildren(...lista.map(r => {
             const keses = !r.vegDatum && hatralevo(r.hatarido).lejart;
             return el('tr', {},
@@ -142,25 +142,32 @@ async function kolcsonzesekBetolt() {
                 el('td', { textContent: datum(r.vegDatum) }),
                 el('td', { textContent: r.fizetesiAdat }),
                 el('td', { className: 'szam', textContent: ft(r.osszeg) }),
-                el('td', {}, el('span', { className: 'jelveny ' + (r.fizetve ? 'jelveny-ok' : 'jelveny-var'), textContent: r.fizetve ? 'Fizetve' : 'Fizetendő' })),
+                el('td', { className: 'szam' + (r.kesedelmiDij > 0 ? ' keses' : ''), textContent: r.kesedelmiDij > 0 ? ft(r.kesedelmiDij) : '–' }),
+                el('td', {}, fizetveJelveny(r)),
                 el('td', { className: 'muveletek' },
-                    r.fizetve ? null : gomb('Befizetve', () => fizetve(r)),
+                    rogzitheto(r) > 0 ? gomb('Befizetve', () => fizetve(r)) : null,
                     r.vegDatum ? null : gomb('Visszavétel', () => visszavesz(r))));
         }));
     } catch (err) {
-        uresSor(tbody, 9, err.message);
+        uresSor(tbody, 10, err.message);
     }
 }
 
+// aktív kölcsönzésnél csak az alapdíj rögzíthető, a késedelmi díj a visszavétel után
+function rogzitheto(r) {
+    return r.vegDatum ? r.fizetendo : r.fizetendo - r.kesedelmiDij;
+}
+
 async function fizetve(r) {
-    if (!confirm(`Rögzíted a befizetést? ${r.nev}: ${ft(r.osszeg)} (${r.fizetesiMod})`)) return;
+    const osszeg = rogzitheto(r);
+    if (!confirm(`Rögzíted a befizetést? ${r.nev}: ${ft(osszeg)} (${r.fizetesiMod})`)) return;
     try {
         await api(`/api/rentals/${r.id}/fizetve`, 'PUT');
-        uzenet(`Befizetés rögzítve: ${ft(r.osszeg)}`);
+        uzenet(`Befizetés rögzítve: ${ft(osszeg)}`);
     } catch (err) {
         uzenet(err.message, 'hiba');
     }
-    await kolcsonzesekBetolt();
+    await Promise.all([kolcsonzesekBetolt(), naploBetolt()]);
 }
 
 async function visszavesz(r) {
@@ -171,8 +178,65 @@ async function visszavesz(r) {
     } catch (err) {
         uzenet(err.message, 'hiba');
     }
-    await Promise.all([eszkozokBetolt(), kolcsonzesekBetolt()]);
+    await Promise.all([eszkozokBetolt(), kolcsonzesekBetolt(), naploBetolt()]);
 }
+
+async function foglalasokBetolt() {
+    const tbody = document.getElementById('foglalasTabla');
+    try {
+        const lista = await api('/api/reservations');
+        if (lista.length === 0) return uresSor(tbody, 6, 'Nincs előfoglalás.');
+        tbody.replaceChildren(...lista.map(f => el('tr', {},
+            el('td', { textContent: f.megnevezes }),
+            el('td', { textContent: f.nev }),
+            el('td', { textContent: foglalasNap(f.kezdoDatum) }),
+            el('td', { textContent: foglalasNap(f.vegDatum, true) }),
+            el('td', { textContent: f.napok }),
+            el('td', { className: 'muveletek' }, gomb('Lemondás', () => foglalasLemond(f), 'gomb-veszely')))));
+    } catch (err) {
+        uresSor(tbody, 6, err.message);
+    }
+}
+
+async function foglalasLemond(f) {
+    if (!confirm(`Lemondod az előfoglalást? ${f.megnevezes} (${f.nev}), ${foglalasNap(f.kezdoDatum)}`)) return;
+    try {
+        await api(`/api/reservations/${f.id}`, 'DELETE');
+        uzenet('Előfoglalás lemondva.');
+    } catch (err) {
+        uzenet(err.message, 'hiba');
+    }
+    await Promise.all([foglalasokBetolt(), naploBetolt()]);
+}
+
+async function naploBetolt() {
+    const tbody = document.getElementById('naploTabla');
+    try {
+        const lista = await api('/api/rendszer/naplo');
+        if (lista.length === 0) return uresSor(tbody, 4, 'A napló üres.');
+        tbody.replaceChildren(...lista.map(n => el('tr', {},
+            el('td', { className: 'nowrap', textContent: datum(n.idopont) }),
+            el('td', { textContent: n.nev }),
+            el('td', { textContent: n.muvelet }),
+            el('td', { textContent: n.leiras }))));
+    } catch (err) {
+        uresSor(tbody, 4, err.message);
+    }
+}
+
+document.getElementById('emlekeztetoGomb').addEventListener('click', async e => {
+    e.target.disabled = true;
+    try {
+        const v = await api('/api/rendszer/emlekezteto', 'POST');
+        uzenet(v.kuldott === 0 ? 'Nincs kiküldendő emlékeztető.' : `${v.kuldott} emlékeztető e-mail elküldve.`);
+        await naploBetolt();
+    } catch (err) {
+        uzenet(err.message, 'hiba');
+    } finally {
+        e.target.disabled = false;
+    }
+});
+document.getElementById('naploFrissit').addEventListener('click', naploBetolt);
 
 csakAktiv.addEventListener('change', kolcsonzesekBetolt);
 
@@ -189,5 +253,5 @@ csakAktiv.addEventListener('change', kolcsonzesekBetolt);
     navRajzol(me);
     document.getElementById('tartalom').hidden = false;
     urlapUrit();
-    await Promise.all([eszkozokBetolt(), kolcsonzesekBetolt()]);
+    await Promise.all([eszkozokBetolt(), kolcsonzesekBetolt(), foglalasokBetolt(), naploBetolt()]);
 })();

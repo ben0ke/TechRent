@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Elfelejtett jelszó – TechRent</title>
+    <link rel="icon" href="img/favicon.ico">
+    <link rel="stylesheet" href="style.css">
+    <script src="tema.js"></script>
+</head>
+<body>
+    <header class="fejlec">
+        <div class="fejlec-belso">
+            <a class="logo" href="index.html"><img src="img/ikon.png" alt="" width="36" height="36"><span>Tech<b>Rent</b></span></a>
+            <nav id="nav"><a href="katalogus.html">Katalógus</a></nav>
+        </div>
+    </header>
+
+    <main class="auth">
+        <img class="auth-logo" src="img/logo.png" alt="TechRent">
+        <h1>Elfelejtett jelszó</h1>
+        <div class="hiba" id="hiba" role="alert"></div>
+        <div class="siker-doboz" id="siker" role="status"></div>
+        <p class="halvany kicsi">Add meg a fiókodhoz tartozó e-mail címet, és küldünk egy linket, amivel új jelszót állíthatsz be.</p>
+        <form id="form" novalidate>
+            <div class="mezo">
+                <label for="email">E-mail cím</label>
+                <input type="email" id="email" autocomplete="username" maxlength="100" required>
+            </div>
+            <button type="submit" class="gomb gomb-fo" id="gomb">Link küldése</button>
+        </form>
+
+        <p class="lablec"><a href="login.html">Vissza a belépéshez</a></p>
+    </main>
+
+    <script src="api.js"></script>
+    <script>
+        navRajzol(null);
+        const hiba = document.getElementById('hiba');
+        const siker = document.getElementById('siker');
+        const gomb = document.getElementById('gomb');
+
+        function mutat(doboz, szoveg) {
+            hiba.style.display = siker.style.display = 'none';
+            doboz.textContent = szoveg;
+            doboz.style.display = 'block';
+        }
+
+        document.getElementById('form').addEventListener('submit', async e => {
+            e.preventDefault();
+            const email = document.getElementById('email').value.trim();
+            if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return mutat(hiba, 'Érvénytelen e-mail cím.');
+            gomb.disabled = true;
+            try {
+                const v = await api('/api/auth/elfelejtett-jelszo', 'POST', { email });
+                mutat(siker, v.message);
+            } catch (err) {
+                mutat(hiba, err.message);
+            } finally {
+                gomb.disabled = false;
+            }
+        });
+    </script>
+</body>
+</html>

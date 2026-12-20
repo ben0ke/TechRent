@@ -34,13 +34,19 @@ function racsRajzol() {
 }
 
 function kartya(d) {
-    let muvelet = null;
-    if (d.allapot === 'Elérhető') {
-        if (me) {
-            muvelet = el('button', { className: 'gomb gomb-fo gomb-kicsi', type: 'button', textContent: 'Kölcsönzöm' });
-            muvelet.addEventListener('click', () => ablakNyit(d));
-        } else {
-            muvelet = el('a', { href: 'login.html', textContent: 'Belépés a kölcsönzéshez' });
+    const muveletek = el('span', { className: 'kartya-gombok' });
+    if (!me && d.allapot === 'Elérhető') {
+        muveletek.append(el('a', { href: 'login.html', textContent: 'Belépés a kölcsönzéshez' }));
+    } else if (me) {
+        if (d.allapot !== 'Szervizben') {
+            const foglal = el('button', { className: 'gomb gomb-kicsi', type: 'button', textContent: 'Előfoglalás' });
+            foglal.addEventListener('click', () => foglalasNyit(d));
+            muveletek.append(foglal);
+        }
+        if (d.allapot === 'Elérhető') {
+            const kolcsonoz = el('button', { className: 'gomb gomb-fo gomb-kicsi', type: 'button', textContent: 'Kölcsönzöm' });
+            kolcsonoz.addEventListener('click', () => ablakNyit(d));
+            muveletek.append(kolcsonoz);
         }
     }
 
@@ -48,7 +54,7 @@ function kartya(d) {
         el('span', { className: 'kategoria', textContent: d.kategoria }),
         el('span', { className: 'cim', textContent: d.megnevezes }),
         el('span', { className: 'ar', textContent: ft(d.napiDij) + ' / nap' }),
-        el('div', { className: 'lab' }, allapotJelveny(d.allapot), muvelet));
+        el('div', { className: 'lab' }, allapotJelveny(d.allapot), muveletek));
 }
 
 // ---- kölcsönzési ablak: időtartam + fizetési mód ----
@@ -124,6 +130,18 @@ form.addEventListener('submit', async e => {
     kHiba.style.display = 'none';
     try {
         const r = await api('/api/rentals', 'POST', adat);
+        if (mod === 'Online') {
+            // a kölcsönzés létrejött, a fizetés a Stripe oldalán folytatódik; ha megszakad, a Fiókom oldalon újra indítható
+            try {
+                await onlineFizet(r.id);
+                return;
+            } catch (err) {
+                ablak.close();
+                uzenet(`Kikölcsönözve: ${r.megnevezes}. Az online fizetés nem indult el (${err.message}), a Fiókom oldalon újra próbálhatod.`, 'hiba');
+                await eszkozokBetolt();
+                return;
+            }
+        }
         ablak.close();
         uzenet(r.fizetve
             ? `Kikölcsönözve: ${r.megnevezes}. Fizetve: ${ft(r.osszeg)}.`
@@ -138,6 +156,72 @@ form.addEventListener('submit', async e => {
     }
 });
 
+// ---- előfoglalás ----
+const fAblak = document.getElementById('foglalasAblak');
+const fForm = document.getElementById('foglalasForm');
+const fKezd = document.getElementById('fKezd');
+const fNapok = document.getElementById('fNapok');
+const fHiba = document.getElementById('fHiba');
+let foglalando = null;
+
+document.getElementById('fMegse').addEventListener('click', () => fAblak.close());
+
+// YYYY-MM-DD a helyi naptár szerint, a date mezőhöz
+function isoNap(d) {
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
+async function foglalasNyit(d) {
+    foglalando = d;
+    const { maxElore } = await beallitasok();
+    document.getElementById('fEszkoz').textContent = d.megnevezes;
+    document.getElementById('fNapiDij').textContent = ft(d.napiDij) + ' / nap';
+    fHiba.style.display = 'none';
+    const holnap = new Date(Date.now() + 86400000);
+    fKezd.min = isoNap(holnap);
+    fKezd.max = isoNap(new Date(Date.now() + maxElore * 86400000));
+    fKezd.value = fKezd.min;
+    fNapok.value = 3;
+    const lista = document.getElementById('fFoglalt');
+    lista.replaceChildren(el('li', { className: 'halvany', textContent: 'Betöltés...' }));
+    fAblak.showModal();
+    try {
+        const foglalt = await api(`/api/devices/${d.id}/foglaltsag`);
+        lista.replaceChildren(...(foglalt.length === 0
+            ? [el('li', { className: 'halvany', textContent: 'Nincs foglalás, bármikor szabad.' })]
+            : foglalt.map(f => el('li', {
+                // az előfoglalás vége kizáró (a következő nap éjfél), ezért az utolsó napot mutatjuk
+                textContent: `${f.tipus === 'Előfoglalva' ? foglalasNap(f.kezdoDatum) + ' – ' + foglalasNap(f.vegDatum, true) : datumNap(f.kezdoDatum) + ' – ' + datumNap(f.vegDatum)} (${f.tipus})`
+            }))));
+    } catch (err) {
+        lista.replaceChildren(el('li', { className: 'halvany', textContent: err.message }));
+    }
+}
+
+fForm.addEventListener('submit', async e => {
+    e.preventDefault();
+    fHiba.style.display = 'none';
+    const n = Number(fNapok.value);
+    if (!fKezd.value) return hibaKiir(fHiba, 'Add meg a kezdő napot.');
+    if (!Number.isInteger(n) || n < 1 || n > 30) return hibaKiir(fHiba, 'Az előfoglalás 1 és 30 nap között lehet.');
+    const ok = document.getElementById('fOk');
+    ok.disabled = true;
+    try {
+        const f = await api('/api/reservations', 'POST', { deviceId: foglalando.id, kezdoDatum: fKezd.value, napok: n });
+        fAblak.close();
+        uzenet(`Előfoglalva: ${f.megnevezes}, ${foglalasNap(f.kezdoDatum)} – ${foglalasNap(f.vegDatum, true)} A Fiókom oldalon látod.`);
+    } catch (err) {
+        hibaKiir(fHiba, err.message);
+    } finally {
+        ok.disabled = false;
+    }
+});
+
+function hibaKiir(doboz, szoveg) {
+    doboz.textContent = szoveg;
+    doboz.style.display = 'block';
+}
+
 (async () => {
     try {
         me = await getMe();
@@ -145,5 +229,6 @@ form.addEventListener('submit', async e => {
         me = null;
     }
     navRajzol(me);
+    if (me && (await beallitasok()).onlineFizetes) document.getElementById('kOnline').hidden = false;
     await eszkozokBetolt();
 })();

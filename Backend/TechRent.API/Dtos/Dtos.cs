@@ -62,16 +62,71 @@ namespace TechRent.API.Dtos
         public static UserDto From(User u) => new(u.Id, u.Nev, u.Email, u.Jogosultsag);
     }
 
+    // Fizetve = minden ki van fizetve (alapdíj és késedelmi díj is); Fizetendo = ennyi van még hátra
     public record RentalDto(int Id, int DeviceId, string Megnevezes, int UserId, string Nev, DateTime KezdoDatum, DateTime? VegDatum,
-        int Napok, DateTime Hatarido, int Osszeg, string FizetesiMod, string FizetesiAdat, bool Fizetve)
+        int Napok, DateTime Hatarido, int Osszeg, string FizetesiMod, string FizetesiAdat, bool Fizetve,
+        int KesoNapok, int KesedelmiDij, int Fizetendo)
     {
         public static RentalDto From(Rental r)
         {
+            var most = DateTime.UtcNow;
             var kezd = DateTime.SpecifyKind(r.KezdoDatum, DateTimeKind.Utc);
-            return new(r.Id, r.DeviceId, r.Device!.Megnevezes, r.UserId, r.User!.Nev, kezd,
-                r.VegDatum == null ? null : DateTime.SpecifyKind(r.VegDatum.Value, DateTimeKind.Utc),
-                r.Napok, kezd.AddDays(r.Napok), r.Osszeg, r.FizetesiMod, r.FizetesiAdat, r.Fizetve);
+            var fizetendo = r.Fizetendo(most);
+            return new(r.Id, r.DeviceId, r.Device!.Megnevezes, r.UserId, r.User!.Nev, kezd, Utc(r.VegDatum),
+                r.Napok, kezd.AddDays(r.Napok), r.Osszeg, r.FizetesiMod, r.FizetesiAdat, fizetendo == 0,
+                r.KesoNapok(r.VegDatum ?? most), r.AktualisKesedelmiDij(most), fizetendo);
         }
+
+        public static DateTime? Utc(DateTime? d) => d == null ? null : DateTime.SpecifyKind(d.Value, DateTimeKind.Utc);
+    }
+
+    public record ReservationDto(int Id, int DeviceId, string Megnevezes, int UserId, string Nev, DateTime KezdoDatum, DateTime VegDatum, int Napok)
+    {
+        public static ReservationDto From(Reservation r) => new(r.Id, r.DeviceId, r.Device!.Megnevezes, r.UserId, r.User!.Nev,
+            RentalDto.Utc(r.KezdoDatum)!.Value, RentalDto.Utc(r.VegDatum)!.Value, (int)(r.VegDatum - r.KezdoDatum).TotalDays);
+    }
+
+    // mikor foglalt egy eszköz (név nélkül, bárki láthatja)
+    public record FoglaltsagDto(DateTime KezdoDatum, DateTime VegDatum, string Tipus);
+
+    public class ReservationCreateDto
+    {
+        [Range(1, int.MaxValue, ErrorMessage = "Válassz eszközt.")]
+        public int DeviceId { get; set; }
+
+        [Required(ErrorMessage = "Add meg a kezdő napot.")]
+        public DateOnly? KezdoDatum { get; set; }
+
+        [Range(1, Konstansok.MaxNapok, ErrorMessage = "Az előfoglalás 1 és 30 nap között lehet.")]
+        public int Napok { get; set; } = 1;
+    }
+
+    public record NaploDto(int Id, DateTime Idopont, int? UserId, string Nev, string Muvelet, string Leiras)
+    {
+        public static NaploDto From(NaploBejegyzes n) => new(n.Id, RentalDto.Utc(n.Idopont)!.Value, n.UserId, n.Nev, n.Muvelet, n.Leiras);
+    }
+
+    public class ElfelejtettDto
+    {
+        [Required(ErrorMessage = "Érvénytelen e-mail cím.")]
+        [EmailAddress(ErrorMessage = "Érvénytelen e-mail cím.")]
+        public string Email { get; set; } = string.Empty;
+    }
+
+    public class UjJelszoDto
+    {
+        [Required(ErrorMessage = "Hiányzik a token.")]
+        public string Token { get; set; } = string.Empty;
+
+        [Required(ErrorMessage = "A jelszó legalább 6 karakter legyen.")]
+        [StringLength(100, MinimumLength = 6, ErrorMessage = "A jelszó legalább 6 karakter legyen.")]
+        public string Jelszo { get; set; } = string.Empty;
+    }
+
+    public class OnlineEllenorzesDto
+    {
+        [Required(ErrorMessage = "Hiányzik a fizetés azonosítója.")]
+        public string SessionId { get; set; } = string.Empty;
     }
 
     public class RentalCreateDto : IValidatableObject
