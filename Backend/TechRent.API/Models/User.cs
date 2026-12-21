@@ -1,3 +1,6 @@
+using System.Security.Cryptography;
+using System.Text;
+
 namespace TechRent.API.Models
 {
     public class User
@@ -11,5 +14,11 @@ namespace TechRent.API.Models
         // elfelejtett jelszó: csak a token SHA-256 hash-ét tároljuk, 1 óráig érvényes
         public string? JelszoTokenHash { get; set; }
         public DateTime? JelszoTokenLejar { get; set; }
+
+        // a belépési sütibe kerül; jelszócsere után eltér, így a régi munkamenetek érvénytelenek lesznek
+        public const string BelyegClaim = "jelszo_belyeg";
+
+        public static string JelszoBelyeg(string jelszoHash) =>
+            Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(jelszoHash)))[..16];
     }
 }

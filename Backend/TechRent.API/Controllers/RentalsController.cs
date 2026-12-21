@@ -54,6 +54,9 @@ namespace TechRent.API.Controllers
             if (adat.FizetesiMod == Konstansok.Online)
             {
                 if (!online.Bekapcsolva) return BadRequest(new { message = "Az online fizetés nincs beállítva." });
+                var napiDij = await db.Devices.Where(d => d.Id == adat.DeviceId).Select(d => d.NapiDij).FirstOrDefaultAsync();
+                if (napiDij > 0 && napiDij * adat.Napok < Services.OnlineFizetes.MinimumFt)
+                    return BadRequest(new { message = $"Online csak {Services.OnlineFizetes.MinimumFt} Ft feletti összeg fizethető." });
                 fizetesiAdat = "Online (Stripe)";
             }
 
@@ -120,6 +123,8 @@ namespace TechRent.API.Controllers
         [HttpPut("{id:int}/visszahozas")]
         public async Task<ActionResult<RentalDto>> Return(int id)
         {
+            // a zár az olvasás előtt kell: két egyidejű visszahozásból a második már lezártnak látja
+            await using var tx = await db.Database.BeginTransactionAsync();
             var r = await db.Rentals.Include(x => x.Device).Include(x => x.User).FirstOrDefaultAsync(x => x.Id == id);
             if (r == null) return NotFound(new { message = "A kölcsönzés nem található." });
             if (r.UserId != UserId && !IsAdmin) return StatusCode(403, new { message = "Ez nem a te kölcsönzésed." });
@@ -132,6 +137,7 @@ namespace TechRent.API.Controllers
             db.Naploz(User, "Visszahozás", $"{r.Device.Megnevezes} ({r.User!.Nev})" +
                 (r.KesedelmiDij > 0 ? $", {r.KesoNapok(most)} nap késés, késedelmi díj: {r.KesedelmiDij} Ft" : ""));
             await db.SaveChangesAsync();
+            await tx.CommitAsync();
             return RentalDto.From(r);
         }
 

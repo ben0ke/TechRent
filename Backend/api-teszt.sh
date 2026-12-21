@@ -74,6 +74,7 @@ if [ -d "$L" ]; then
     [ -z "$token" ] && hiba "nincs visszaállító levél a $L mappában"
     keres 400 "rossz token" - POST /api/auth/uj-jelszo '{"token":"rossz","jelszo":"ujtitok123"}'
     keres 200 "új jelszó beállítása" - POST /api/auth/uj-jelszo "{\"token\":\"$token\",\"jelszo\":\"ujtitok123\"}"
+    keres 401 "jelszócsere után a régi munkamenet kilép" dolgozo GET /api/auth/me
     keres 400 "a token csak egyszer használható" - POST /api/auth/uj-jelszo "{\"token\":\"$token\",\"jelszo\":\"masik123\"}"
     keres 401 "régi jelszó már nem jó" - POST /api/auth/login "{\"email\":\"$email\",\"jelszo\":\"titok123\"}"
     keres 200 "belépés az új jelszóval" dolgozo POST /api/auth/login "{\"email\":\"$email\",\"jelszo\":\"ujtitok123\"}"
@@ -188,7 +189,7 @@ keres 201 "1 napos kölcsönzés" dolgozo POST /api/rentals "{\"deviceId\":$uj,\
 kid4=$(mezo id)
 keres 200 "emlékeztetők küldése" admin POST /api/rendszer/emlekezteto
 if [ -d "$L" ]; then
-    level "$email" "Teszt eszk" | grep -q "24 =C3=B3r=C3=A1n bel=C3=BCl\|24 órán belül" && echo "OK    emlékeztető levél megérkezett" || hiba "nincs emlékeztető levél"
+    level "$email" "Teszt eszk" | grep -q "2 napon bel" && echo "OK    emlékeztető levél megérkezett" || hiba "nincs emlékeztető levél"
 fi
 keres 200 "második futás" admin POST /api/rendszer/emlekezteto
 grep -q '"kuldott":0' "$J/body" || hiba "az emlékeztető kétszer ment ki"

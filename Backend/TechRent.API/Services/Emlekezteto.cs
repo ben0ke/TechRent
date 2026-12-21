@@ -4,7 +4,7 @@ using TechRent.API.Models;
 
 namespace TechRent.API.Services
 {
-    // Óránként végignézi az aktív kölcsönzéseket, és akinek 24 órán belül lejár (vagy már lejárt),
+    // Naponta végignézi az aktív kölcsönzéseket, és akinek 2 napon belül lejár (vagy már lejárt),
     // annak egyszer e-mailt küld. Az admin a "most" gombbal kézzel is elindíthatja.
     public class Emlekezteto : BackgroundService
     {
@@ -22,7 +22,7 @@ namespace TechRent.API.Services
 
         protected override async Task ExecuteAsync(CancellationToken stop)
         {
-            using var idozito = new PeriodicTimer(TimeSpan.FromHours(1));
+            using var idozito = new PeriodicTimer(TimeSpan.FromDays(1));
             do
             {
                 try { await FuttatAsync(); }
@@ -42,8 +42,9 @@ namespace TechRent.API.Services
                 // shortcut: a határidőt memóriában számoljuk, mert SQLite-ban nincs dátumaritmetika oszlopra; sok ezer aktív kölcsönzésnél SQL-be kell vinni
                 var lista = (await db.Rentals.Include(r => r.Device).Include(r => r.User)
                         .Where(r => r.VegDatum == null && !r.EmlekeztetoKuldve).ToListAsync())
-                    .Where(r => r.Hatarido <= most.AddHours(24)).ToList();
+                    .Where(r => r.Hatarido <= most.AddDays(2)).ToList();
 
+                int kuldott = 0, hibas = 0;
                 foreach (var r in lista)
                 {
                     var lejart = r.Hatarido < most;
@@ -52,18 +53,31 @@ namespace TechRent.API.Services
                         (lejart
                             ? $"A(z) {r.Device!.Megnevezes} kölcsönzési határideje lejárt ({hatarido}). Kérjük, mielőbb hozd vissza. " +
                               $"Minden megkezdett késési napra a napi díj {Konstansok.KesedelmiSzazalek}%-át számoljuk fel."
-                            : $"A(z) {r.Device!.Megnevezes} kölcsönzési határideje 24 órán belül lejár: {hatarido}. Kérjük, időben hozd vissza.") +
+                            : $"A(z) {r.Device!.Megnevezes} kölcsönzési határideje 2 napon belül lejár: {hatarido}. Kérjük, időben hozd vissza.") +
                         "\n\nA kölcsönzéseidet a Fiókom oldalon látod.\n\nTechRent ügyfélszolgálat";
-                    await email.KuldAsync(r.User.Email, lejart ? "Lejárt kölcsönzési határidő" : "Holnap lejár a kölcsönzésed", szoveg);
+                    try
+                    {
+                        await email.KuldAsync(r.User.Email, lejart ? "Lejárt kölcsönzési határidő" : "Hamarosan lejár a kölcsönzésed", szoveg);
+                    }
+                    catch (Exception ex)
+                    {
+                        // egy rossz cím ne akassza meg a többit; ő a következő futáskor újra próbálkozik
+                        log.LogWarning(ex, "Az emlékeztető nem ment ki: {Cim}", r.User.Email);
+                        hibas++;
+                        continue;
+                    }
+                    // rögtön mentjük, hogy egy későbbi hiba miatt se kapja meg kétszer
                     r.EmlekeztetoKuldve = true;
+                    await db.SaveChangesAsync();
+                    kuldott++;
                 }
 
                 if (lista.Count > 0)
                 {
-                    db.Naploz(null, "Rendszer", "Emlékeztető", $"{lista.Count} emlékeztető e-mail elküldve.");
+                    db.Naploz(null, "Rendszer", "Emlékeztető", $"{kuldott} emlékeztető e-mail elküldve" + (hibas > 0 ? $", {hibas} nem sikerült." : "."));
                     await db.SaveChangesAsync();
                 }
-                return lista.Count;
+                return kuldott;
             }
             finally
             {

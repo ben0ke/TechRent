@@ -30,16 +30,17 @@ namespace TechRent.API.Models
 
         // lezárt kölcsönzésnél a rögzített díj, aktívnál a mostanáig gyűlt díj
         public int AktualisKesedelmiDij(DateTime most) =>
-            VegDatum != null ? KesedelmiDij : Osszeg / Napok * KesoNapok(most) * Konstansok.KesedelmiSzazalek / 100;
+            VegDatum != null ? KesedelmiDij
+                : (int)Math.Min(int.MaxValue, (long)(Osszeg / Napok) * KesoNapok(most) * Konstansok.KesedelmiSzazalek / 100);
 
         // online most ennyit lehet kifizetni: a késedelmi díjat csak visszahozás után, amikor már végleges
         public int OnlineFizetheto() =>
-            (Fizetve ? 0 : Osszeg) + (VegDatum != null && !KesedelmiFizetve ? KesedelmiDij : 0);
+            (int)Math.Min(int.MaxValue, (long)(Fizetve ? 0 : Osszeg) + (VegDatum != null && !KesedelmiFizetve ? KesedelmiDij : 0));
 
         public int Fizetendo(DateTime most)
         {
             var kes = AktualisKesedelmiDij(most);
-            return (Fizetve ? 0 : Osszeg) + (KesedelmiFizetve ? 0 : kes);
+            return (int)Math.Min(int.MaxValue, (long)(Fizetve ? 0 : Osszeg) + (KesedelmiFizetve ? 0 : kes));
         }
     }
 }

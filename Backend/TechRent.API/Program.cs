@@ -1,8 +1,11 @@
+using System.Security.Claims;
+using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using System.Threading.RateLimiting;
 using TechRent.API.Data;
+using TechRent.API.Models;
 using TechRent.API.Services;
 
 // A weboldalt (Frontend/TechRent.Web) maga az API szolgálja ki, egy címen fut minden.
@@ -46,6 +49,18 @@ builder.Services
         // API-nál ne átirányítson a login oldalra, hanem státuszkódot adjon
         o.Events.OnRedirectToLogin = c => { c.Response.StatusCode = StatusCodes.Status401Unauthorized; return Task.CompletedTask; };
         o.Events.OnRedirectToAccessDenied = c => { c.Response.StatusCode = StatusCodes.Status403Forbidden; return Task.CompletedTask; };
+        // jelszócsere vagy törölt felhasználó után a régi süti már nem enged be
+        o.Events.OnValidatePrincipal = async c =>
+        {
+            var db = c.HttpContext.RequestServices.GetRequiredService<TechRentDbContext>();
+            var id = int.TryParse(c.Principal?.FindFirstValue(ClaimTypes.NameIdentifier), out var x) ? x : 0;
+            var hash = await db.Users.Where(u => u.Id == id).Select(u => u.JelszoHash).FirstOrDefaultAsync();
+            if (hash == null || c.Principal!.FindFirstValue(User.BelyegClaim) != User.JelszoBelyeg(hash))
+            {
+                c.RejectPrincipal();
+                await c.HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
+            }
+        };
     });
 builder.Services.AddAuthorization();
 

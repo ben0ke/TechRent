@@ -22,13 +22,15 @@ namespace TechRent.API.Controllers
         private readonly TechRentDbContext db;
         private readonly EmailKuldo email;
         private readonly IConfiguration cfg;
+        private readonly ILogger<AuthController> log;
         private readonly PasswordHasher<User> hasher = new();
 
-        public AuthController(TechRentDbContext db, EmailKuldo email, IConfiguration cfg)
+        public AuthController(TechRentDbContext db, EmailKuldo email, IConfiguration cfg, ILogger<AuthController> log)
         {
             this.db = db;
             this.email = email;
             this.cfg = cfg;
+            this.log = log;
         }
 
         [HttpPost("register")]
@@ -85,9 +87,17 @@ namespace TechRent.API.Controllers
 
                 // a link címe a beállításból jön, nem a kérés Host fejlécéből (azt a támadó átírhatná)
                 var link = cfg["Oldal:Cim"]!.TrimEnd('/') + "/uj-jelszo.html?token=" + token;
-                await email.KuldAsync(user.Email, "Jelszó visszaállítása",
-                    $"Kedves {user.Nev}!\n\nÚj jelszót az alábbi linken állíthatsz be (1 óráig érvényes):\n{link}\n\n" +
-                    "Ha nem te kérted, hagyd figyelmen kívül ezt a levelet, a jelszavad nem változik.\n\nTechRent ügyfélszolgálat");
+                try
+                {
+                    await email.KuldAsync(user.Email, "Jelszó visszaállítása",
+                        $"Kedves {user.Nev}!\n\nÚj jelszót az alábbi linken állíthatsz be (1 óráig érvényes):\n{link}\n\n" +
+                        "Ha nem te kérted, hagyd figyelmen kívül ezt a levelet, a jelszavad nem változik.\n\nTechRent ügyfélszolgálat");
+                }
+                catch (Exception ex)
+                {
+                    // a válasz ne különbözzön, különben kiderülne, hogy a fiók létezik
+                    log.LogError(ex, "A jelszó-visszaállító levél nem ment ki.");
+                }
             }
             return Ok(new { message = "Ha ezzel a címmel van fiókod, elküldtük a jelszó-visszaállító linket." });
         }
@@ -140,7 +150,8 @@ namespace TechRent.API.Controllers
                 new(ClaimTypes.NameIdentifier, user.Id.ToString()),
                 new(ClaimTypes.Name, user.Nev),
                 new(ClaimTypes.Email, user.Email),
-                new(ClaimTypes.Role, user.Jogosultsag)
+                new(ClaimTypes.Role, user.Jogosultsag),
+                new(Models.User.BelyegClaim, Models.User.JelszoBelyeg(user.JelszoHash))
             };
             var identity = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);
             return HttpContext.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme, new ClaimsPrincipal(identity));

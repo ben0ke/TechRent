@@ -85,7 +85,7 @@ Dokumentacio/             Word dokumentáció, prezentáció, képernyőképek
   a foglaló a kezdő naptól a szokásos módon veszi át.
 - **Késedelmi díj:** a határidő után minden megkezdett napra a napi díj 150%-a. Aktív kölcsönzésnél folyamatosan látszik,
   visszahozáskor véglegesül.
-- **E-mail emlékeztető:** a szerver óránként megnézi, kinek jár le 24 órán belül (vagy járt már le) a kölcsönzése, és egyszer szól neki.
+- **E-mail emlékeztető:** a szerver naponta megnézi, kinek jár le 2 napon belül (vagy járt már le) a kölcsönzése, és egyszer szól neki.
   Az admin kézzel is elindíthatja.
 - **Elfelejtett jelszó:** visszaállító link e-mailben, 1 óráig érvényes, egyszer használható; a token csak hash-elve kerül az adatbázisba.
 - **Fiókom:** aktív és korábbi kölcsönzések határidővel, késedelmi díjjal, fizetendő összeggel; előfoglalások; mentett bankkártyák.
