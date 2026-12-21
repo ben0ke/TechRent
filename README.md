@@ -81,19 +81,16 @@ Dokumentacio/             Word dokumentáció, prezentáció, súgókártyák, k
 
 ## Funkciók
 
-- **Főoldal:** a projekt háttere, működése, technológiák, a csapat.
-- **Katalógus:** keresés, kategória- és állapotszűrő; kölcsönzés 1–30 napra bankkártyával, átutalással, készpénzzel vagy online (Stripe).
-- **Előfoglalás:** egy eszköz lefoglalható egy későbbi időszakra (legfeljebb 90 nappal előre). Erre az időre más nem kölcsönözheti,
-  a foglaló a kezdő naptól a szokásos módon veszi át.
-- **Késedelmi díj:** a határidő után minden megkezdett napra a napi díj 150%-a. Aktív kölcsönzésnél folyamatosan látszik,
-  visszahozáskor véglegesül.
-- **E-mail emlékeztető:** a szerver naponta megnézi, kinek jár le 2 napon belül (vagy járt már le) a kölcsönzése, és egyszer szól neki.
-  Az admin kézzel is elindíthatja.
-- **Elfelejtett jelszó:** visszaállító link e-mailben, 1 óráig érvényes, egyszer használható; a token csak hash-elve kerül az adatbázisba.
-- **Fiókom:** aktív és korábbi kölcsönzések határidővel, késedelmi díjjal, fizetendő összeggel; előfoglalások; mentett bankkártyák.
-- **Admin:** fülekre bontva, mint a WinForms-ban: eszközök kezelése, kölcsönzések (visszavétel, befizetés rögzítése), előfoglalások, **napló** (ki, mikor, mit csinált, be- és kijelentkezés), **bejelentkezett rendszergazdák** (az utolsó 10 percben aktívak).
-- **WinForms:** ugyanez asztali felületen (eszközök, kölcsönzések, előfoglalások, napló, bejelentkezve), csak rendszergazdai fiókkal.
-- **Sötét mód** minden oldalon és a WinForms-ban is.
+- **Főoldal:** A projekt céljának, hátterének, működésének, technológiai hátterének és a fejlesztőcsapat bemutatása.
+- **Katalógus:** Eszközök keresése, kategória és állapot szerinti szűrése, valamint 1–30 napos kölcsönzése többféle fizetési móddal (bankkártya, átutalás, készpénz, Stripe).
+- **Előfoglalás:** Eszközök előzetes lefoglalása legfeljebb 90 nappal előre, a kiválasztott időszakra kizárólagos elérhetőséggel.
+- **Késedelmi díj:** Minden megkezdett késedelmes nap után a napi kölcsönzési díj 150%-ának felszámítása, folyamatos díjkövetéssel és végleges elszámolással visszavételkor.
+- **E-mail emlékeztető:** Automatikus napi ellenőrzés és egyszeri értesítés a két napon belül lejáró vagy már lejárt kölcsönzésekről, adminisztrátori manuális küldési lehetőséggel.
+- **Elfelejtett jelszó:** E-mailben küldött, egy óráig érvényes, egyszer használható visszaállító link, hash-elt token tárolásával.
+- **Fiókom:** Aktív és korábbi kölcsönzések, határidők, késedelmi díjak, fizetendő összegek, előfoglalások és mentett bankkártyák kezelése.
+- **Admin:** Külön füleken elérhető eszközkezelés, kölcsönzéskezelés, előfoglalások, eseménynapló, valamint az elmúlt 10 percben aktív rendszergazdák megtekintése.
+- **WinForms:** A webes adminisztrációs felülettel megegyező funkcionalitású asztali alkalmazás, kizárólag rendszergazdák számára.
+- **Sötét mód** Egységes sötét megjelenítési mód biztosítása a webalkalmazás minden oldalán és a WinForms alkalmazásban.
 
 ## API végpontok
 
