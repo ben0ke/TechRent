@@ -25,6 +25,9 @@ jobs:
       - name: WinForms fordítása
         run: dotnet build Backend/TechRent.WinForms/TechRent.WinForms.csproj -c Release
 
+      - name: Egységtesztek
+        run: dotnet test Backend/TechRent.Tests/TechRent.Tests.csproj -c Release
+
       - name: API indítása
         working-directory: Backend/TechRent.API
         run: |

@@ -38,7 +38,7 @@ Ezután a böngészőben: `https://localhost:7275`. Az adatbázis (SQLite) első
 
 Asztali alkalmazás (az API-nak futnia kell): `dotnet run --project Backend/TechRent.WinForms`, belépés a rendszergazdai fiókkal.
 
-API tesztek (futó API mellett): `bash Backend/api-teszt.sh`. Ugyanezt futtatja a GitHub Actions minden pushnál.
+Egységtesztek (xUnit): `dotnet test Backend/TechRent.Tests`. API tesztek (futó API mellett): `bash Backend/api-teszt.sh`. Mindkettőt futtatja a GitHub Actions minden pushnál.
 
 ### E-mail és online fizetés beállítása (nem kötelező)
 
@@ -59,7 +59,8 @@ API tesztek (futó API mellett): `bash Backend/api-teszt.sh`. Ugyanezt futtatja 
 | Webes kliens | HTML, CSS, Vanilla JavaScript (Fetch API) – az API szolgálja ki |
 | Asztali kliens | Windows Forms, .NET Framework 4.7.2, `HttpClient` + `System.Text.Json` |
 | Külső szolgáltatás | Stripe Checkout (teszt mód), SMTP |
-| CI | GitHub Actions: build + API tesztek |
+| Tesztek | xUnit egységtesztek, API végponttesztek (bash + curl) |
+| CI | GitHub Actions: build, egységtesztek, API tesztek |
 
 ## Mappaszerkezet
 
@@ -70,11 +71,12 @@ Adatbazis/
   lekerdezesek.sql        példa lekérdezések
 Backend/
   TechRentSolution.slnx   Visual Studio megoldás
+  TechRent.Tests/         xUnit egységtesztek
   api-teszt.sh            automatikus API végponttesztek
   TechRent.API/           Web API (Controllers, Dtos, Models, Data, Services)
   TechRent.WinForms/      asztali alkalmazás (rendszergazdáknak)
 Frontend/TechRent.Web/    weboldal
-Dokumentacio/             Word dokumentáció, prezentáció, képernyőképek
+Dokumentacio/             Word dokumentáció, prezentáció, súgókártyák, képernyőképek
 ```
 
 ## Funkciók
@@ -117,4 +119,4 @@ Dokumentacio/             Word dokumentáció, prezentáció, képernyőképek
 A JSON mezőnevek camelCase-ek; hiba esetén a válasz `{ "message": "..." }`.
 Fejlesztői módban a teljes leírás és kipróbálás: `https://localhost:7275/swagger`.
 
-A teljes dokumentáció: `Dokumentacio/TechRent_dokumentacio.docx`, a prezentáció: `Dokumentacio/TechRent_prezentacio.pptx`.
+A teljes dokumentáció: `Dokumentacio/TechRent_dokumentacio.docx`, a prezentáció: `Dokumentacio/TechRent_prezentacio.pptx`, a súgókártyák: `Dokumentacio/TechRent_sugokartyak.docx`.
