@@ -51,7 +51,7 @@ function kartya(d) {
     }
 
     return el('div', { className: 'kartya' },
-        el('span', { className: 'kategoria', textContent: d.kategoria }),
+        el('div', { className: 'kartya-fej' }, el('span', { className: 'kategoria', textContent: d.kategoria }), leltarCimke(d.id)),
         el('span', { className: 'cim', textContent: d.megnevezes }),
         el('span', { className: 'ar', textContent: ft(d.napiDij) + ' / nap' }),
         el('div', { className: 'lab' }, allapotJelveny(d.allapot), muveletek));

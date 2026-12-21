@@ -20,20 +20,23 @@ namespace TechRent.WinForms
 
         private static Color C(string vilagos, string sotet) => ColorTranslator.FromHtml(Sotet ? sotet : vilagos);
 
-        public static Color Hatter => C("#ffffff", "#152038");
-        public static Color Hatter2 => C("#f5f8fb", "#101a2f");
-        public static Color Mezo => C("#ffffff", "#0d1526");
-        public static Color Szoveg => C("#192846", "#e3e9f3");
-        public static Color Halvany => C("#64708a", "#94a3bd");
-        public static Color Keret => C("#d5dce6", "#2a3a5a");
-        public static Color GombHatter => C("#192846", "#03cefd");
-        public static Color GombHover => C("#24396a", "#4fdcff");
-        public static Color GombSzoveg => C("#ffffff", "#0b1424");
-        public static Color Kijeloles => C("#e6f9ff", "#123a4f");
-        public static Color Zold => C("#27ae60", "#3ecf7a");
-        public static Color Narancs => C("#d68910", "#f5b041");
-        public static Color Piros => C("#e74c3c", "#ff6b5e");
+        public static Color Hatter => C("#ffffff", "#15181d");
+        public static Color Hatter2 => C("#eef0f3", "#1d2128");
+        public static Color Mezo => C("#ffffff", "#0f1115");
+        public static Color Szoveg => C("#192846", "#dcdfe5");
+        public static Color Masodlagos => C("#4b5565", "#a3a9b6");
+        public static Color Halvany => C("#6b7280", "#858c99");
+        public static Color Keret => C("#e3e5ea", "#2a2e35");
+        public static Color GombHatter => C("#192846", "#eceef2");
+        public static Color GombHover => C("#24396a", "#ffffff");
+        public static Color GombSzoveg => C("#ffffff", "#0f1115");
+        public static Color Kijeloles => C("#e3f7fd", "#0f2e3a");
+        public static Color Akcent => C("#0277a0", "#4fdcff");
+        public static Color Zold => C("#15803d", "#4cc38a");
+        public static Color Narancs => C("#b45309", "#f0b456");
+        public static Color Piros => C("#dc2626", "#ef5f62");
         public static readonly Color Cian = ColorTranslator.FromHtml("#03cefd");
+        public static readonly Font Mono = new Font("Consolas", 9.75f);
 
         public static Image Kep(string nev)
         {
@@ -113,6 +116,14 @@ namespace TechRent.WinForms
                     f.ForeColor = Szoveg;
                     SotetCimsor(f);
                     break;
+                case Button b when tag == "ful" || tag == "ful-aktiv":
+                    b.BackColor = Hatter;
+                    b.ForeColor = tag == "ful-aktiv" ? Szoveg : Masodlagos;
+                    b.FlatAppearance.BorderSize = 0;
+                    b.FlatAppearance.MouseOverBackColor = Hatter;
+                    b.FlatAppearance.MouseDownBackColor = Hatter;
+                    b.Invalidate();
+                    break;
                 case Button b:
                     bool kiemelt = tag == "kiemelt";
                     b.BackColor = kiemelt ? GombHatter : Hatter;
@@ -171,6 +182,27 @@ namespace TechRent.WinForms
             return b;
         }
 
+        public static Button Ful(string szoveg)
+        {
+            var b = new Button
+            {
+                Text = szoveg,
+                AutoSize = true,
+                Padding = new Padding(4, 6, 4, 8),
+                FlatStyle = FlatStyle.Flat,
+                Cursor = Cursors.Hand,
+                Margin = new Padding(0, 0, 4, 0),
+                Tag = "ful"
+            };
+            b.Paint += (s, e) =>
+            {
+                if ((string)b.Tag != "ful-aktiv") return;
+                using (var vonal = new SolidBrush(Cian)) e.Graphics.FillRectangle(vonal, 0, b.Height - 2, b.Width, 2);
+            };
+            Alkalmaz(b);
+            return b;
+        }
+
         public static Label Felirat(string szoveg) =>
             new Label { Text = szoveg, AutoSize = true, Tag = "halvany", ForeColor = Halvany, Margin = new Padding(0, 8, 4, 0) };
 
@@ -220,7 +252,7 @@ namespace TechRent.WinForms
             g.DefaultCellStyle.ForeColor = Szoveg;
             g.DefaultCellStyle.SelectionBackColor = Kijeloles;
             g.DefaultCellStyle.SelectionForeColor = Szoveg;
-            g.AlternatingRowsDefaultCellStyle.BackColor = Hatter2;
+            g.AlternatingRowsDefaultCellStyle.BackColor = Hatter;
         }
 
         public static DataGridViewTextBoxColumn Oszlop(DataGridView g, string mezo, string fejlec, float suly = 100, string formatum = null)

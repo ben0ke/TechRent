@@ -112,7 +112,7 @@ async function eszkozokBetolt() {
         const lista = await api('/api/devices');
         if (lista.length === 0) return uresSor(tbody, 6, 'Nincs még eszköz.');
         tbody.replaceChildren(...lista.map(d => el('tr', {},
-            el('td', { textContent: d.id }),
+            el('td', {}, leltarCimke(d.id)),
             el('td', { textContent: d.megnevezes }),
             el('td', { textContent: d.kategoria }),
             el('td', { className: 'szam', textContent: ft(d.napiDij) }),

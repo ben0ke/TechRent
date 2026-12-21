@@ -34,20 +34,22 @@ namespace TechRent.WinForms
 
             var lapok = new[]
             {
-                (Gomb: Ui.Gomb("Eszközök", true), Lap: EszkozFul(), Betolt: (Func<System.Threading.Tasks.Task>)EszkozokBetolt),
-                (Gomb: Ui.Gomb("Kölcsönzések"), Lap: KolcsonzesFul(), Betolt: (Func<System.Threading.Tasks.Task>)KolcsonzesekBetolt),
-                (Gomb: Ui.Gomb("Előfoglalások"), Lap: FoglalasFul(), Betolt: (Func<System.Threading.Tasks.Task>)FoglalasokBetolt),
-                (Gomb: Ui.Gomb("Napló"), Lap: NaploFul(), Betolt: (Func<System.Threading.Tasks.Task>)NaploBetolt),
-                (Gomb: Ui.Gomb("Bejelentkezve"), Lap: BentFul(), Betolt: (Func<System.Threading.Tasks.Task>)BentBetolt)
+                (Gomb: Ui.Ful("Eszközök"), Lap: EszkozFul(), Betolt: (Func<System.Threading.Tasks.Task>)EszkozokBetolt),
+                (Gomb: Ui.Ful("Kölcsönzések"), Lap: KolcsonzesFul(), Betolt: (Func<System.Threading.Tasks.Task>)KolcsonzesekBetolt),
+                (Gomb: Ui.Ful("Előfoglalások"), Lap: FoglalasFul(), Betolt: (Func<System.Threading.Tasks.Task>)FoglalasokBetolt),
+                (Gomb: Ui.Ful("Napló"), Lap: NaploFul(), Betolt: (Func<System.Threading.Tasks.Task>)NaploBetolt),
+                (Gomb: Ui.Ful("Bejelentkezve"), Lap: BentFul(), Betolt: (Func<System.Threading.Tasks.Task>)BentBetolt)
             };
             var tartalom = new Panel { Dock = DockStyle.Fill };
-            var fulek = new FlowLayoutPanel { Dock = DockStyle.Top, Height = 46, Padding = new Padding(12, 10, 0, 0), WrapContents = false };
+            var fulek = new FlowLayoutPanel { Dock = DockStyle.Top, Height = 48, Padding = new Padding(12, 8, 0, 0), WrapContents = false };
+            fulek.Paint += (s, e) => { using (var vonal = new Pen(Ui.Keret)) e.Graphics.DrawLine(vonal, 0, fulek.Height - 1, fulek.Width, fulek.Height - 1); };
+            fulek.Resize += (s, e) => fulek.Invalidate();
             async System.Threading.Tasks.Task Valt(int melyik)
             {
                 for (int i = 0; i < lapok.Length; i++)
                 {
                     lapok[i].Lap.Visible = i == melyik;
-                    lapok[i].Gomb.Tag = i == melyik ? "kiemelt" : null;
+                    lapok[i].Gomb.Tag = i == melyik ? "ful-aktiv" : "ful";
                     Ui.Alkalmaz(lapok[i].Gomb);
                 }
                 await lapok[melyik].Betolt();
@@ -71,7 +73,7 @@ namespace TechRent.WinForms
             var fejlec = new Panel { Dock = DockStyle.Top, Height = 52, Padding = new Padding(16, 0, 16, 2) };
             Image ikon = null;
             bool ikonSotet = false;
-            var logoBetu = new Font("Segoe UI", 14f, FontStyle.Bold);
+            var logoBetu = new Font("Segoe UI Semibold", 14f);
             fejlec.Paint += (s, e) =>
             {
                 var g = e.Graphics;
@@ -81,8 +83,8 @@ namespace TechRent.WinForms
                 const TextFormatFlags f = TextFormatFlags.NoPadding | TextFormatFlags.VerticalCenter;
                 var tech = TextRenderer.MeasureText(g, "Tech", logoBetu, Size.Empty, f);
                 TextRenderer.DrawText(g, "Tech", logoBetu, new Rectangle(56, 0, tech.Width, fejlec.Height - 2), Ui.Szoveg, f);
-                TextRenderer.DrawText(g, "Rent", logoBetu, new Rectangle(56 + tech.Width, 0, 100, fejlec.Height - 2), Ui.Cian, f);
-                using (var cian = new Pen(Ui.Cian, 2)) g.DrawLine(cian, 0, fejlec.Height - 1, fejlec.Width, fejlec.Height - 1);
+                TextRenderer.DrawText(g, "Rent", logoBetu, new Rectangle(56 + tech.Width, 0, 100, fejlec.Height - 2), Ui.Akcent, f);
+                using (var vonal = new Pen(Ui.Keret)) g.DrawLine(vonal, 0, fejlec.Height - 1, fejlec.Width, fejlec.Height - 1);
             };
             fejlec.Resize += (s, e) => fejlec.Invalidate();
             var jobb = new FlowLayoutPanel { Dock = DockStyle.Right, AutoSize = true, Padding = new Padding(0, 12, 0, 0), WrapContents = false };
@@ -105,7 +107,8 @@ namespace TechRent.WinForms
         {
             var lap = new Panel { Dock = DockStyle.Fill, Padding = new Padding(12, 4, 12, 12) };
 
-            Ui.Oszlop(gridEszkoz, "Id", "#", 30);
+            var leltar = Ui.Oszlop(gridEszkoz, "Id", "Leltárszám", 60, "'TR-'000");
+            leltar.DefaultCellStyle.Font = Ui.Mono;
             Ui.Oszlop(gridEszkoz, "Megnevezes", "Megnevezés", 220);
             Ui.Oszlop(gridEszkoz, "Kategoria", "Kategória", 110);
             Ui.Oszlop(gridEszkoz, "NapiDij", "Napi díj", 90, "#,0' Ft'").DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleRight;

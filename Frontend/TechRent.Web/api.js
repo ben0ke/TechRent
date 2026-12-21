@@ -48,8 +48,16 @@ function el(tag, props = {}, ...children) {
     return e;
 }
 
+function leltarszam(id) {
+    return 'TR-' + String(id).padStart(3, '0');
+}
+
+function leltarCimke(id) {
+    return el('span', { className: 'leltar', textContent: leltarszam(id) });
+}
+
 function ft(osszeg) {
-    return osszeg.toLocaleString('hu-HU') + ' Ft';
+    return osszeg.toLocaleString('hu-HU', { useGrouping: 'always' }) + ' Ft';
 }
 
 function datumNap(iso) {
@@ -201,8 +209,8 @@ function lablecRajzol() {
     document.body.append(el('footer', { className: 'lablec' },
         el('div', { className: 'lablec-belso' },
             oszlop('TechRent',
-                sor('Vállalati IT eszközkölcsönző rendszer.'),
-                sor('Szoftverfejlesztő és -tesztelő vizsgaremek, 2026.')),
+                sor('Vállalati IT eszközkölcsönző rendszer'),
+                sor('Szoftverfejlesztő és -tesztelő vizsgaremek, 2026')),
             oszlop('Székhely',
                 sor('DUE Bánki Donát Technikum'),
                 sor('2400 Dunaújváros, Táncsics Mihály u. 1/A')),
@@ -215,6 +223,6 @@ function lablecRajzol() {
                 sor(el('a', { href: 'katalogus.html', textContent: 'Eszközkatalógus' })),
                 sor(el('a', { href: 'fiok.html', textContent: 'Fiókom' })),
                 sor(el('a', { href: 'index.html#rolunk', textContent: 'A projektről' })))),
-        el('div', { className: 'lablec-also', textContent: '© 2026 TechRent – DUE Bánki Donát Technikum. Minden jog fenntartva.' })));
+        el('div', { className: 'lablec-also', textContent: '© 2026 TechRent – DUE Bánki Donát Technikum. Minden jog fenntartva' })));
 }
 lablecRajzol();

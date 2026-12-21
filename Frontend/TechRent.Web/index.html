@@ -22,7 +22,7 @@
             <div class="hos-belso">
                 <div class="hos-szoveg">
                     <p class="felcim">Vállalati IT eszközkölcsönző</p>
-                    <h1>A munkához szükséges eszköz, néhány kattintással.</h1>
+                    <h1>Céges eszközkölcsönzés, ahol mindig látszik, mi kinél van</h1>
                     <p class="bevezeto">
                         A TechRent-tel a dolgozók gyorsan kikölcsönözhetik a laptopokat, telefonokat, kamerákat és
                         projektorokat, a rendszergazda pedig egy helyen látja, mi hol van, meddig és ki fizetett érte.
@@ -32,7 +32,29 @@
                         <a class="gomb gomb-nagy" href="register.html" id="regGomb">Regisztráció</a>
                     </div>
                 </div>
-                <img class="hos-kep" src="img/logo.png" alt="TechRent logó" width="320" height="247">
+                <div class="elismerveny-hely">
+                    <article class="elismerveny" aria-label="Minta átvételi elismervény">
+                        <div class="elismerveny-fej">
+                            <div><img src="img/ikon.png" alt="">Átvételi elismervény</div>
+                            <span class="leltar" id="eLeltar">TR-001</span>
+                        </div>
+                        <div class="elismerveny-eszkoz">
+                            <strong id="eEszkoz">MacBook Pro 14</strong>
+                            <span id="eKategoria">Laptop</span>
+                        </div>
+                        <dl>
+                            <dt>Átvétel</dt><dd id="eAtvetel">–</dd>
+                            <dt>Határidő</dt><dd id="eHatarido">–</dd>
+                            <dt>Napi díj</dt><dd id="eNapiDij">5 990 Ft</dd>
+                            <dt>Fizetés</dt><dd>Bankkártya</dd>
+                        </dl>
+                        <div class="elismerveny-hatra">
+                            <div><span>Hátralévő idő</span><span id="eHatra">még 3 nap</span></div>
+                            <div class="savsor" aria-hidden="true"><span id="eSav"></span></div>
+                        </div>
+                        <div class="elismerveny-osszeg"><span>Fizetendő, 3 nap</span><strong id="eOsszeg">17 970 Ft</strong></div>
+                    </article>
+                </div>
             </div>
         </section>
 
@@ -84,17 +106,17 @@
 
             <section class="szekcio">
                 <h2>Felépítés és technológiák</h2>
-                <div class="racs">
-                    <div class="kartya"><span class="kategoria">Adatbázis</span><span class="cim">SQLite + EF Core</span><span>Eszközök, felhasználók, kölcsönzések és mentett kártyák, kezdő adatokkal.</span></div>
-                    <div class="kartya"><span class="kategoria">Backend</span><span class="cim">ASP.NET Core Web API</span><span>.NET 10, REST végpontok, sütis bejelentkezés, jogosultságok, validáció.</span></div>
-                    <div class="kartya"><span class="kategoria">Webes kliens</span><span class="cim">HTML, CSS, JavaScript</span><span>Keretrendszer nélkül, reszponzív, világos és sötét móddal.</span></div>
-                    <div class="kartya"><span class="kategoria">Asztali kliens</span><span class="cim">Windows Forms</span><span>Rendszergazdai eszközkezelés és kölcsönzések, ugyanazon az API-n át.</span></div>
+                <div class="retegek">
+                    <div class="reteg"><span class="kategoria">Adatbázis</span><span class="cim">SQLite + EF Core</span><span>Eszközök, felhasználók, kölcsönzések és mentett kártyák, kezdő adatokkal.</span></div>
+                    <div class="reteg"><span class="kategoria">Backend</span><span class="cim">ASP.NET Core Web API</span><span>.NET 10, REST végpontok, sütis bejelentkezés, jogosultságok, validáció.</span></div>
+                    <div class="reteg"><span class="kategoria">Webes kliens</span><span class="cim">HTML, CSS, JavaScript</span><span>Keretrendszer nélkül, reszponzív, világos és sötét móddal.</span></div>
+                    <div class="reteg"><span class="kategoria">Asztali kliens</span><span class="cim">Windows Forms</span><span>Rendszergazdai eszközkezelés és kölcsönzések, ugyanazon az API-n át.</span></div>
                 </div>
             </section>
 
             <section class="szekcio" id="csapat">
                 <h2>A csapat</h2>
-                <p class="alcim">A projekten dolgozó csapattagok és feladataik.</p>
+                <p class="alcim">A projekten dolgozó csapattagok és feladataik</p>
                 <div class="csapat">
                     <div class="tag"><div class="monogram" aria-hidden="true">RB</div><strong class="nev">Radványi Bence</strong><span>Adatbázis és backend</span><small>Séma, API, hitelesítés</small></div>
                     <div class="tag"><div class="monogram" aria-hidden="true">SZ</div><strong class="nev">Székely Zsombor</strong><span>Asztali alkalmazás</span><small>WinForms kliens, tesztelés</small></div>
