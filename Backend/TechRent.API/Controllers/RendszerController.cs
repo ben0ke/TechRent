@@ -16,7 +16,6 @@ namespace TechRent.API.Controllers
 
         public RendszerController(TechRentDbContext db) => this.db = db;
 
-        // a weboldal ebből tudja, mutassa-e az online fizetést
         [HttpGet("beallitasok")]
         public object Beallitasok([FromServices] OnlineFizetes online) =>
             new { onlineFizetes = online.Bekapcsolva, kesedelmiSzazalek = Konstansok.KesedelmiSzazalek, maxElore = Konstansok.MaxElore };
@@ -26,7 +25,6 @@ namespace TechRent.API.Controllers
         public async Task<List<NaploDto>> Naplo(int darab = 200) =>
             (await db.Naplo.OrderByDescending(n => n.Id).Take(Math.Clamp(darab, 1, 1000)).ToListAsync()).Select(NaploDto.From).ToList();
 
-        // az utolsó néhány percben aktív rendszergazdák
         [HttpGet("bejelentkezve")]
         [Authorize(Roles = Konstansok.Admin)]
         public async Task<List<BejelentkezettDto>> Bejelentkezve()

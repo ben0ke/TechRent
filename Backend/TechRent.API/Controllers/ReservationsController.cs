@@ -19,7 +19,6 @@ namespace TechRent.API.Controllers
         private int UserId => int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
         private bool IsAdmin => User.IsInRole(Konstansok.Admin);
 
-        // a még le nem járt előfoglalások; admin mindenkiét látja
         [HttpGet("api/reservations")]
         public async Task<List<ReservationDto>> GetAll()
         {
@@ -28,7 +27,6 @@ namespace TechRent.API.Controllers
             return (await q.OrderBy(f => f.KezdoDatum).ToListAsync()).Select(ReservationDto.From).ToList();
         }
 
-        // mikor nem szabad az eszköz: a futó kölcsönzés és az előfoglalások (név nélkül)
         [HttpGet("api/devices/{id:int}/foglaltsag")]
         [AllowAnonymous]
         public async Task<ActionResult<List<FoglaltsagDto>>> Foglaltsag(int id)
@@ -54,7 +52,6 @@ namespace TechRent.API.Controllers
             var kezd = nap.ToDateTime(TimeOnly.MinValue);
             var veg = kezd.AddDays(adat.Napok);
 
-            // SQLite-ban a tranzakció rögtön írási zárat kap: két egyidejű foglalás nem kerülheti el egymást
             await using var tx = await db.Database.BeginTransactionAsync();
 
             var d = await db.Devices.FindAsync(adat.DeviceId);

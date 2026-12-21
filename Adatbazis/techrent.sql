@@ -1,4 +1,3 @@
--- Teszt fiókok: admin@techrent.hu / Admin123!  és  dolgozo@techrent.hu / Dolgozo123!
 
 SET NAMES utf8mb4;
 SET time_zone = "+00:00";
@@ -37,7 +36,6 @@ CREATE TABLE `users` (
   KEY `IX_users_JelszoTokenHash` (`JelszoTokenHash`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_hungarian_ci;
 
--- VegDatum NULL = a kölcsönzés még aktív
 CREATE TABLE `rentals` (
   `Id` int NOT NULL AUTO_INCREMENT,
   `DeviceId` int NOT NULL,
@@ -60,7 +58,6 @@ CREATE TABLE `rentals` (
   CONSTRAINT `FK_rentals_users_UserId` FOREIGN KEY (`UserId`) REFERENCES `users` (`Id`) ON DELETE RESTRICT
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_hungarian_ci;
 
--- előfoglalás: [KezdoDatum, VegDatum) időszak, a vég kizáró
 CREATE TABLE `reservations` (
   `Id` int NOT NULL AUTO_INCREMENT,
   `DeviceId` int NOT NULL,
@@ -75,7 +72,6 @@ CREATE TABLE `reservations` (
   CONSTRAINT `FK_reservations_users_UserId` FOREIGN KEY (`UserId`) REFERENCES `users` (`Id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_hungarian_ci;
 
--- napló: UserId-re nincs idegen kulcs, hogy a bejegyzés a felhasználó törlése után is megmaradjon
 CREATE TABLE `naplo` (
   `Id` int NOT NULL AUTO_INCREMENT,
   `Idopont` datetime NOT NULL,

@@ -14,7 +14,6 @@ namespace TechRent.WinForms
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
 
-            // belépés -> főablak; kijelentkezés után újra a belépés jön
             while (true)
             {
                 using (var login = new LoginForm())

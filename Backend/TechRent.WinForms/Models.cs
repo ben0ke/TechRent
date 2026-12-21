@@ -2,7 +2,6 @@ using System;
 
 namespace TechRent.WinForms
 {
-    // ugyanaz a lista, mint a backend Models/Konstansok.cs-ben
     public static class Konstansok
     {
         public const string Elerheto = "Elérhető";
@@ -16,7 +15,6 @@ namespace TechRent.WinForms
             { "Laptop", "Telefon", "Tablet", "Kamera", "Projektor", "TV", "Drón", "Okosóra", "Kiegészítő" };
     }
 
-    // POST/PUT-nál is ezt küldjük; az Id-t a szerver figyelmen kívül hagyja
     public class Device
     {
         public int Id { get; set; }
@@ -53,11 +51,9 @@ namespace TechRent.WinForms
         public int KesedelmiDij { get; set; }
         public int Fizetendo { get; set; }
 
-        // a táblázat ezeket mutatja
         public string FizetveSzoveg => Fizetve ? "Fizetve" : "Fizetendő";
         public bool Lejart => VegDatum == null && Hatarido < DateTime.Now;
 
-        // aktív kölcsönzésnél csak az alapdíj rögzíthető, a késedelmi díj a visszavétel után
         public int Rogzitheto => VegDatum != null ? Fizetendo : Fizetendo - KesedelmiDij;
     }
 

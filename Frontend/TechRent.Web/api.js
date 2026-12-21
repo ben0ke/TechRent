@@ -1,6 +1,4 @@
-// Közös segédfüggvények minden oldalnak. Az API ugyanazon a címen fut, ezért relatív URL-ek.
 
-// ugyanaz a lista, mint a backend Models/Konstansok.cs-ben
 const ALLAPOTOK = ['Elérhető', 'Kölcsönözve', 'Szervizben'];
 const KATEGORIAK = ['Laptop', 'Telefon', 'Tablet', 'Kamera', 'Projektor', 'TV', 'Drón', 'Okosóra', 'Kiegészítő'];
 
@@ -33,7 +31,6 @@ async function api(url, method = 'GET', body) {
     return data;
 }
 
-// a bejelentkezett felhasználó, vagy null
 async function getMe() {
     try {
         return await api('/api/auth/me');
@@ -43,7 +40,6 @@ async function getMe() {
     }
 }
 
-// DOM elem létrehozása innerHTML nélkül (XSS ellen): el('td', { className: 'x' }, 'szöveg', masikElem)
 function el(tag, props = {}, ...children) {
     const e = Object.assign(document.createElement(tag), props);
     for (const c of children) {
@@ -60,7 +56,6 @@ function datumNap(iso) {
     return iso ? new Date(iso).toLocaleDateString('hu-HU') : '–';
 }
 
-// előfoglalás napjai: a szerver UTC éjfélként tárolja őket, a vég kizáró (a következő nap éjfél)
 function foglalasNap(iso, utolso = false) {
     const d = new Date(new Date(iso) - (utolso ? 86400000 : 0));
     return d.toLocaleDateString('hu-HU', { timeZone: 'UTC' });
@@ -94,7 +89,6 @@ function uzenet(szoveg, tipus = 'siker') {
     uzenetIdozito = setTimeout(() => { doboz.style.display = 'none'; }, 3500);
 }
 
-// fejléc menü kitöltése a bejelentkezés alapján; az aktuális oldal linkje ki van emelve
 function navRajzol(me) {
     const nav = document.getElementById('nav');
     const link = (href, szoveg) => {
@@ -119,7 +113,6 @@ function navRajzol(me) {
     nav.append(temaGomb());
 }
 
-// sötét / világos mód váltó, a választás megmarad (localStorage)
 function temaGomb() {
     const gomb = el('button', { className: 'gomb gomb-kicsi tema-gomb', type: 'button' });
     const felirat = () => {
@@ -141,20 +134,17 @@ function fizetveJelveny(r) {
     return el('span', { className: 'jelveny ' + (r.fizetve ? 'jelveny-ok' : 'jelveny-var'), textContent: r.fizetve ? 'Fizetve' : 'Fizetendő' });
 }
 
-// szerver beállítások (pl. be van-e kapcsolva az online fizetés), egyszer kérjük le
 let beallitasIgeret;
 function beallitasok() {
     beallitasIgeret ??= api('/api/rendszer/beallitasok').catch(() => ({ onlineFizetes: false, kesedelmiSzazalek: 150, maxElore: 90 }));
     return beallitasIgeret;
 }
 
-// átirányítás a Stripe fizetési oldalára; visszatérés a Fiókom oldalra
 async function onlineFizet(rentalId) {
     const { url } = await api(`/api/rentals/${rentalId}/online-fizetes`, 'POST');
     location.href = url;
 }
 
-// hátralévő idő a határidőig, pl. "még 3 nap" vagy "2 napja lejárt"
 function hatralevo(hatarido) {
     const ms = new Date(hatarido) - Date.now();
     const NAP = 86400000;
@@ -166,8 +156,6 @@ function hatralevo(hatarido) {
     return { szoveg: `még ${Math.ceil(ms / NAP)} nap`, lejart: false };
 }
 
-// Új bankkártya űrlap (katalógus és fiók oldal is használja). A teljes számot csak a szerver látja,
-// ott is csak a márka és az utolsó 4 számjegy kerül mentésre. CVC-t nem kérünk.
 function kartyaUrlap(mentve) {
     const birtokos = el('input', { type: 'text', id: 'ujBirtokos', maxLength: 100, autocomplete: 'cc-name' });
     const szam = el('input', { type: 'text', id: 'ujSzam', inputMode: 'numeric', maxLength: 23, autocomplete: 'cc-number', placeholder: '4242 4242 4242 4242' });
@@ -175,7 +163,6 @@ function kartyaUrlap(mentve) {
     const hiba = el('div', { className: 'hiba', role: 'alert' });
     const ment = el('button', { className: 'gomb gomb-fo gomb-kicsi', type: 'button', textContent: 'Kártya mentése' });
 
-    // kényelmi formázás gépelés közben: 4-es csoportok, illetve HH/ÉÉ
     szam.addEventListener('input', () => { szam.value = szam.value.replace(/\D/g, '').slice(0, 19).replace(/(\d{4})(?=\d)/g, '$1 '); });
     lejarat.addEventListener('input', () => {
         const d = lejarat.value.replace(/\D/g, '').slice(0, 4);
@@ -208,7 +195,6 @@ function kartyaUrlap(mentve) {
         ment);
 }
 
-// lábléc minden oldalon
 function lablecRajzol() {
     const oszlop = (cim, ...sorok) => el('div', {}, el('h3', { textContent: cim }), ...sorok);
     const sor = (...x) => el('p', {}, ...x);

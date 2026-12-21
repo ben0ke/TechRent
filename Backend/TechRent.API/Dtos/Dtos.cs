@@ -62,7 +62,6 @@ namespace TechRent.API.Dtos
         public static UserDto From(User u) => new(u.Id, u.Nev, u.Email, u.Jogosultsag);
     }
 
-    // Fizetve = minden ki van fizetve (alapdíj és késedelmi díj is); Fizetendo = ennyi van még hátra
     public record RentalDto(int Id, int DeviceId, string Megnevezes, int UserId, string Nev, DateTime KezdoDatum, DateTime? VegDatum,
         int Napok, DateTime Hatarido, int Osszeg, string FizetesiMod, string FizetesiAdat, bool Fizetve,
         int KesoNapok, int KesedelmiDij, int Fizetendo)
@@ -86,7 +85,6 @@ namespace TechRent.API.Dtos
             RentalDto.Utc(r.KezdoDatum)!.Value, RentalDto.Utc(r.VegDatum)!.Value, (int)(r.VegDatum - r.KezdoDatum).TotalDays);
     }
 
-    // mikor foglalt egy eszköz (név nélkül, bárki láthatja)
     public record FoglaltsagDto(DateTime KezdoDatum, DateTime VegDatum, string Tipus);
 
     public class ReservationCreateDto

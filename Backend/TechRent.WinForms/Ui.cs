@@ -7,9 +7,6 @@ using Microsoft.Win32;
 
 namespace TechRent.WinForms
 {
-    // Közös megjelenés: a logó két színe (sötétkék, cián), világos és sötét témával.
-    // A színek a témától függenek; az Alkalmaz() végigmegy egy ablak vezérlőin és átszínezi őket.
-    // A vezérlők Tag-je jelzi a szerepüket: "kiemelt" gomb, "veszely" gomb, "halvany" / "hiba" felirat, képnél a fájlnév.
     public static class Ui
     {
         private static readonly string TemaFajl = Path.Combine(
@@ -24,7 +21,7 @@ namespace TechRent.WinForms
         private static Color C(string vilagos, string sotet) => ColorTranslator.FromHtml(Sotet ? sotet : vilagos);
 
         public static Color Hatter => C("#ffffff", "#152038");
-        public static Color Hatter2 => C("#f5f8fb", "#101a2f");   // váltakozó sor, hover
+        public static Color Hatter2 => C("#f5f8fb", "#101a2f");
         public static Color Mezo => C("#ffffff", "#0d1526");
         public static Color Szoveg => C("#192846", "#e3e9f3");
         public static Color Halvany => C("#64708a", "#94a3bd");
@@ -38,7 +35,6 @@ namespace TechRent.WinForms
         public static Color Piros => C("#e74c3c", "#ff6b5e");
         public static readonly Color Cian = ColorTranslator.FromHtml("#03cefd");
 
-        // sötét témában a logó sötétkék részei világosak (…_sotet.png)
         public static Image Kep(string nev)
         {
             var asm = typeof(Ui).Assembly;
@@ -51,7 +47,6 @@ namespace TechRent.WinForms
             try
             {
                 if (File.Exists(TemaFajl)) return File.ReadAllText(TemaFajl).Trim() == "sotet";
-                // első indításkor a Windows beállítását követjük
                 return Registry.GetValue(@"HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize", "AppsUseLightTheme", 1) is int v && v == 0;
             }
             catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException || ex is System.Security.SecurityException)
@@ -70,7 +65,6 @@ namespace TechRent.WinForms
             }
             catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
             {
-                // ha nem menthető, csak erre a futásra érvényes
             }
             foreach (Form f in Application.OpenForms)
             {
@@ -79,7 +73,6 @@ namespace TechRent.WinForms
             }
         }
 
-        // téma váltó gomb (belépő és főablak)
         public static Button TemaGomb()
         {
             var b = Gomb(Sotet ? "Világos mód" : "Sötét mód");
@@ -100,7 +93,6 @@ namespace TechRent.WinForms
             f.Icon = Ikon;
             f.Load += (s, e) => Alkalmaz(f);
 
-            // finom beúszás megnyitáskor (kb. 150 ms)
             f.Opacity = 0;
             var idozito = new Timer { Interval = 15 };
             idozito.Tick += (s, e) =>
@@ -156,7 +148,6 @@ namespace TechRent.WinForms
         [DllImport("dwmapi.dll")]
         private static extern int DwmSetWindowAttribute(IntPtr hwnd, int attr, ref int value, int size);
 
-        // Windows 10/11 címsor sötétre (DWMWA_USE_IMMERSIVE_DARK_MODE = 20); régebbi rendszeren nincs hatása
         private static void SotetCimsor(Form f)
         {
             if (!f.IsHandleCreated) return;

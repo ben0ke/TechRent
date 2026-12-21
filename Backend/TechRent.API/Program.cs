@@ -8,7 +8,6 @@ using TechRent.API.Data;
 using TechRent.API.Models;
 using TechRent.API.Services;
 
-// A weboldalt (Frontend/TechRent.Web) maga az API szolgálja ki, egy címen fut minden.
 var builder = WebApplication.CreateBuilder(new WebApplicationOptions
 {
     Args = args,
@@ -46,10 +45,8 @@ builder.Services
         o.Cookie.SameSite = SameSiteMode.Lax;
         o.ExpireTimeSpan = TimeSpan.FromHours(8);
         o.SlidingExpiration = true;
-        // API-nál ne átirányítson a login oldalra, hanem státuszkódot adjon
         o.Events.OnRedirectToLogin = c => { c.Response.StatusCode = StatusCodes.Status401Unauthorized; return Task.CompletedTask; };
         o.Events.OnRedirectToAccessDenied = c => { c.Response.StatusCode = StatusCodes.Status403Forbidden; return Task.CompletedTask; };
-        // jelszócsere vagy törölt felhasználó után a régi süti már nem enged be
         o.Events.OnValidatePrincipal = async c =>
         {
             var db = c.HttpContext.RequestServices.GetRequiredService<TechRentDbContext>();
@@ -61,7 +58,6 @@ builder.Services
                 await c.HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
                 return;
             }
-            // percenként legfeljebb egyszer írunk, nem minden kérésnél
             var most = DateTime.UtcNow;
             if (u.UtolsoAktivitas == null || u.UtolsoAktivitas < most.AddMinutes(-1))
                 await db.Users.Where(x => x.Id == id).ExecuteUpdateAsync(s => s.SetProperty(x => x.UtolsoAktivitas, most));
@@ -69,7 +65,6 @@ builder.Services
     });
 builder.Services.AddAuthorization();
 
-// jelszópróbálgatás ellen: IP-címenként 10 másodpercenként legfeljebb 5 belépési kísérlet
 builder.Services.AddRateLimiter(o =>
 {
     o.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
@@ -86,8 +81,7 @@ var app = builder.Build();
 using (var scope = app.Services.CreateScope())
 {
     var db = scope.ServiceProvider.GetRequiredService<TechRentDbContext>();
-    // shortcut: EnsureCreated nem frissíti a meglévő sémát, ezért régi sémájú adatbázisnál újra létrehozzuk
-    // (a bemutató adatok elvesznek); éles rendszerhez EF Core migrációk kellenek
+    // ÁTNÉZENDŐ: régi sémánál az adatbázis újra létrejön, az adatok elvesznek. Éles rendszerhez EF Core migrációk kellenek.
     const int semaVerzio = 3;
     if (File.Exists(dbPath) && SemaVerzio(db) != semaVerzio)
     {
@@ -113,7 +107,6 @@ if (app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 app.UseDefaultFiles();
-// no-cache
 app.UseStaticFiles(new StaticFileOptions
 {
     OnPrepareResponse = ctx => ctx.Context.Response.Headers.CacheControl = "no-cache"

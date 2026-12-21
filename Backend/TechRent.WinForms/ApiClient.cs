@@ -14,7 +14,6 @@ namespace TechRent.WinForms
         public ApiException(string message, int statusCode = 0) : base(message) => StatusCode = statusCode;
     }
 
-    // Minden API hívás itt megy
     public static class ApiClient
     {
         public const string BaseUrl = "https://localhost:7275/";
@@ -25,7 +24,6 @@ namespace TechRent.WinForms
             Timeout = TimeSpan.FromSeconds(10)
         };
 
-        // camelCase JSON
         private static readonly JsonSerializerOptions json = new JsonSerializerOptions(JsonSerializerDefaults.Web);
 
         public static User Me { get; private set; }

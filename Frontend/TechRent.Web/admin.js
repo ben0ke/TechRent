@@ -10,7 +10,7 @@ const mentesGomb = document.getElementById('mentesGomb');
 const megseGomb = document.getElementById('megseGomb');
 const csakAktiv = document.getElementById('csakAktiv');
 
-let szerkesztettId = null; // null = új eszköz
+let szerkesztettId = null;
 
 opciok(mezok.kategoria, KATEGORIAK);
 opciok(mezok.allapot, ALLAPOTOK);
@@ -20,7 +20,6 @@ function hibaMutat(szoveg) {
     hiba.style.display = szoveg ? 'block' : 'none';
 }
 
-// "Kölcsönözve" állapotot csak kölcsönzés adhat, kézzel nem választható
 function allapotZarolas(aktualis) {
     const kolcsonozve = aktualis === 'Kölcsönözve';
     mezok.allapot.disabled = kolcsonozve;
@@ -63,7 +62,6 @@ form.addEventListener('submit', async e => {
         allapot: mezok.allapot.value
     };
 
-    // ugyanazok a szabályok, mint a szerveren
     if (!adat.megnevezes || adat.megnevezes.length > 100) return hibaMutat('A megnevezés kötelező (max. 100 karakter).');
     if (mezok.napiDij.value === '' || !Number.isInteger(adat.napiDij) || adat.napiDij < 0 || adat.napiDij > 1000000)
         return hibaMutat('A napi díj 0 és 1 000 000 közötti egész szám lehet.');
@@ -153,7 +151,6 @@ async function kolcsonzesekBetolt() {
     }
 }
 
-// aktív kölcsönzésnél csak az alapdíj rögzíthető, a késedelmi díj a visszavétel után
 function rogzitheto(r) {
     return r.vegDatum ? r.fizetendo : r.fizetendo - r.kesedelmiDij;
 }
@@ -253,7 +250,6 @@ async function bentBetolt() {
 }
 document.getElementById('bentFrissit').addEventListener('click', bentBetolt);
 
-// fülek, mint a WinForms-ban; a választott fül a címben marad (#naplo), így frissítés után is ott maradunk
 const fulBetoltok = { eszkozok: eszkozokBetolt, kolcsonzesek: kolcsonzesekBetolt, foglalasok: foglalasokBetolt, naplo: naploBetolt, bejelentkezve: bentBetolt };
 function fulValt(nev) {
     if (!fulBetoltok[nev]) nev = 'eszkozok';
@@ -272,7 +268,6 @@ csakAktiv.addEventListener('change', kolcsonzesekBetolt);
     try {
         me = await getMe();
     } catch {
-        // a szerver nem érhető el: a belépés oldal majd kiírja
     }
     if (!me) return location.replace('login.html');
     if (me.jogosultsag !== 'Admin') return location.replace('index.html');

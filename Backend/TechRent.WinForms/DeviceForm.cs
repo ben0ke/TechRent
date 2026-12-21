@@ -4,7 +4,6 @@ using System.Windows.Forms;
 
 namespace TechRent.WinForms
 {
-    // Új eszköz felvétele vagy meglévő szerkesztése
     public class DeviceForm : Form
     {
         private readonly TextBox txtMegnevezes = new TextBox { Width = 300, MaxLength = 100 };

@@ -15,7 +15,6 @@ namespace TechRent.API.Data
         public DbSet<Reservation> Reservations => Set<Reservation>();
         public DbSet<NaploBejegyzes> Naplo => Set<NaploBejegyzes>();
 
-        // a naplóbejegyzés a következő SaveChanges-szel együtt íródik ki, ugyanabban a tranzakcióban
         public void Naploz(int? userId, string nev, string muvelet, string leiras) =>
             Naplo.Add(new NaploBejegyzes { Idopont = DateTime.UtcNow, UserId = userId, Nev = nev, Muvelet = muvelet, Leiras = leiras });
 
@@ -30,7 +29,6 @@ namespace TechRent.API.Data
                 e.ToTable("devices");
                 e.Property(d => d.Megnevezes).HasMaxLength(100).IsRequired();
                 e.Property(d => d.Kategoria).HasMaxLength(50).IsRequired();
-                // konkurenciajelző: ha az állapot közben megváltozott (pl. kikölcsönözték), a módosítás/törlés nem íródik felül
                 e.Property(d => d.Allapot).HasMaxLength(20).IsRequired().IsConcurrencyToken();
             });
 

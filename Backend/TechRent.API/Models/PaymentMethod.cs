@@ -7,7 +7,7 @@ namespace TechRent.API.Models
         public string Birtokos { get; set; } = string.Empty;
         public string Marka { get; set; } = string.Empty;
         public string Utolso4 { get; set; } = string.Empty;
-        public string Lejarat { get; set; } = string.Empty; // HH/ÉÉ
+        public string Lejarat { get; set; } = string.Empty;
 
         public User? User { get; set; }
     }

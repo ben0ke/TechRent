@@ -65,7 +65,6 @@
             const jelszo = document.getElementById('jelszo').value;
             const jelszo2 = document.getElementById('jelszo2').value;
 
-            // ugyanazok a szabályok, mint a szerveren
             if (!nev) return hibaMutat('A név kötelező.');
             if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return hibaMutat('Érvénytelen e-mail cím.');
             if (jelszo.length < 6) return hibaMutat('A jelszó legalább 6 karakter legyen.');

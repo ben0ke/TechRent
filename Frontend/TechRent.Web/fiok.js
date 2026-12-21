@@ -1,4 +1,3 @@
-// Fiókom: saját kölcsönzések határidővel és fizetéssel, mentett kártyák.
 let me = null;
 let online = false;
 
@@ -6,8 +5,6 @@ function sorUres(tbody, oszlopok, szoveg) {
     tbody.replaceChildren(el('tr', {}, el('td', { colSpan: oszlopok, className: 'ures', textContent: szoveg })));
 }
 
-// online fizetés gomb, ha a Stripe be van kapcsolva és most van mit kifizetni
-// (a késedelmi díjat csak visszahozás után, amikor már végleges)
 function fizetesGomb(r) {
     const most = r.vegDatum ? r.fizetendo : r.fizetendo - r.kesedelmiDij;
     if (!online || most <= 0) return null;
@@ -33,7 +30,6 @@ async function kolcsonzesekBetolt() {
     const korabbiTabla = document.getElementById('korabbiTabla');
     let lista;
     try {
-        // admin mindenkiét megkapja, itt csak a sajátját mutatjuk
         lista = (await api('/api/rentals')).filter(r => r.userId === me.id);
     } catch (err) {
         sorUres(aktivTabla, 9, err.message);
@@ -111,7 +107,6 @@ async function foglalasLemond(f, gomb) {
     await foglalasokBetolt();
 }
 
-// visszatérés a Stripe fizetési oldalról
 async function stripeVissza() {
     const p = new URLSearchParams(location.search);
     if (!p.has('session_id') && !p.has('fizetes')) return;

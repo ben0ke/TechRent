@@ -1,19 +1,13 @@
 #!/usr/bin/env bash
-# API végponttesztek. Előtte indítsd el az API-t (https profil), majd: bash Backend/api-teszt.sh
-# Két futtatás között várj 10 másodpercet (a belépési korlát teszt elhasználja a keretet).
-# A teszt a saját eszközeit törli, a kölcsönzéseit visszahozza; egy egyedi teszt felhasználó marad utána.
-# 2. paraméter: az API "levelek" mappája (ide írja az e-maileket, ha nincs SMTP beállítva).
 H=${1:-https://localhost:7275}
 L=${2:-$(dirname "$0")/TechRent.API/levelek}
 J=$(mktemp -d)
 hibak=0
 
-# keres <várt kód> <leírás> <süti fájl|-> <metódus> <útvonal> [json]
 keres() {
     local vart=$1 nev=$2 suti=$3 metodus=$4 ut=$5 body=$6
     local args=(-sk -o "$J/body" -w '%{http_code}' -X "$metodus" "$H$ut")
     [ "$suti" != "-" ] && args+=(-b "$J/$suti" -c "$J/$suti")
-    # fájlból küldjük, mert Windows-on a parancssori argumentum nem marad UTF-8
     [ -n "$body" ] && { printf '%s' "$body" > "$J/req"; args+=(-H 'Content-Type: application/json' --data-binary "@$J/req"); }
     local kod
     kod=$(curl "${args[@]}")
@@ -27,7 +21,6 @@ keres() {
 mezo() { grep -o "\"$1\":[0-9]*" "$J/body" | head -1 | cut -d: -f2; }
 hiba() { echo "HIBA  $1"; hibak=$((hibak + 1)); }
 nap() { date -u -d "$1 day" +%F; }
-# a levél quoted-printable kódolású: a sortöréseket és a =3D-t visszaalakítjuk
 level() { grep -l "X-Receiver: $1" "$L"/*.eml 2>/dev/null | xargs -r grep -l "$2" | head -1 | xargs -r cat | sed -e ':a' -e '/=\r\?$/{N;s/=\r\?\n//;ba}' -e 's/=3D/=/g'; }
 
 email="teszt$(date +%s)@techrent.hu"

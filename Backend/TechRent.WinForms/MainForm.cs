@@ -10,7 +10,6 @@ namespace TechRent.WinForms
     {
         private const string Osszes = "Összes";
 
-        // Eszközök fül
         private readonly DataGridView gridEszkoz = Ui.Racs();
         private readonly TextBox txtKereso = new TextBox { Width = 180, Margin = new Padding(0, 4, 12, 0) };
         private readonly ComboBox cmbKategoria = Ui.Lista(new object[] { Osszes }.Concat(Konstansok.Kategoriak).ToArray());
@@ -18,7 +17,6 @@ namespace TechRent.WinForms
         private readonly Label lblDarab = new Label { Dock = DockStyle.Bottom, Height = 28, Tag = "halvany", TextAlign = ContentAlignment.MiddleLeft };
         private List<Device> eszkozok = new List<Device>();
 
-        // Kölcsönzések fül
         private readonly DataGridView gridKolcsonzes = Ui.Racs();
         private readonly CheckBox chkAktiv = new CheckBox { Text = "Csak aktív", Checked = true, AutoSize = true, Margin = new Padding(0, 7, 16, 0) };
 
@@ -34,7 +32,6 @@ namespace TechRent.WinForms
             Size = new Size(1120, 660);
             MinimumSize = new Size(1080, 480);
 
-            // saját fülsor a TabControl helyett: az sötét módban nem színezhető
             var lapok = new[]
             {
                 (Gomb: Ui.Gomb("Eszközök", true), Lap: EszkozFul(), Betolt: (Func<System.Threading.Tasks.Task>)EszkozokBetolt),
@@ -71,11 +68,10 @@ namespace TechRent.WinForms
 
         private Control Fejlec()
         {
-            var fejlec = new Panel { Dock = DockStyle.Top, Height = 52, Padding = new Padding(16, 0, 16, 2) }; // alul 2 px a cián vonalnak
+            var fejlec = new Panel { Dock = DockStyle.Top, Height = 52, Padding = new Padding(16, 0, 16, 2) };
             Image ikon = null;
             bool ikonSotet = false;
             var logoBetu = new Font("Segoe UI", 14f, FontStyle.Bold);
-            // logó + kétszínű "TechRent" felirat, alul cián vonal, mint a weben
             fejlec.Paint += (s, e) =>
             {
                 var g = e.Graphics;
@@ -94,7 +90,7 @@ namespace TechRent.WinForms
             var kilep = Ui.Gomb("Kijelentkezés");
             kilep.Click += async (s, e) =>
             {
-                try { await ApiClient.LogoutAsync(); } catch (ApiException) { /* a süti úgyis eldobódik */ }
+                try { await ApiClient.LogoutAsync(); } catch (ApiException) { }
                 Kijelentkezett = true;
                 Close();
             };
@@ -175,7 +171,6 @@ namespace TechRent.WinForms
             var kes = Ui.Oszlop(gridKolcsonzes, "KesedelmiDij", "Késedelmi díj", 85, "#,0' Ft';;'–'");
             kes.DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleRight;
             Ui.Oszlop(gridKolcsonzes, "FizetveSzoveg", "Fizetve?", 75);
-            // lejárt határidő pirossal, fizetési állapot zöld / narancs
             gridKolcsonzes.CellFormatting += (s, e) =>
             {
                 if (!(gridKolcsonzes.Rows[e.RowIndex].DataBoundItem is Rental r)) return;
@@ -453,7 +448,6 @@ namespace TechRent.WinForms
             }
         }
 
-        // lejárt süti esetén vissza a belépéshez
         private void HibaKezel(ApiException ex)
         {
             Ui.Hiba(this, ex.Message);

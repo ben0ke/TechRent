@@ -11,14 +11,11 @@ namespace TechRent.API.Models
         public string JelszoHash { get; set; } = string.Empty;
         public string Jogosultsag { get; set; } = Konstansok.Dolgozo;
 
-        // elfelejtett jelszó: csak a token SHA-256 hash-ét tároljuk, 1 óráig érvényes
         public string? JelszoTokenHash { get; set; }
         public DateTime? JelszoTokenLejar { get; set; }
 
-        // mikor használta utoljára a rendszert (kijelentkezéskor null); ebből látszik, ki van bent
         public DateTime? UtolsoAktivitas { get; set; }
 
-        // a belépési sütibe kerül; jelszócsere után eltér, így a régi munkamenetek érvénytelenek lesznek
         public const string BelyegClaim = "jelszo_belyeg";
 
         public static string JelszoBelyeg(string jelszoHash) =>

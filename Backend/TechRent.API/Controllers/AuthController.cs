@@ -45,7 +45,7 @@ namespace TechRent.API.Controllers
             db.Users.Add(user);
             db.Naploz(null, user.Nev, "Regisztráció", user.Email);
             try { await db.SaveChangesAsync(); }
-            catch (DbUpdateException) { return Conflict(new { message = "Ez az e-mail cím már foglalt." }); } // két egyidejű regisztráció: az egyedi index fogja meg
+            catch (DbUpdateException) { return Conflict(new { message = "Ez az e-mail cím már foglalt." }); }
 
             await Bejelentkeztet(user);
             return Created("/api/auth/me", UserDto.From(user));
@@ -71,7 +71,6 @@ namespace TechRent.API.Controllers
             return UserDto.From(user);
         }
 
-        // Mindig ugyanazt válaszoljuk, hogy ne lehessen kideríteni, kinek van fiókja.
         [HttpPost("elfelejtett-jelszo")]
         [EnableRateLimiting("jelszo")]
         public async Task<IActionResult> ElfelejtettJelszo(ElfelejtettDto adat)
@@ -86,7 +85,6 @@ namespace TechRent.API.Controllers
                 db.Naploz(user.Id, user.Nev, "Jelszó-visszaállítás kérése", user.Email);
                 await db.SaveChangesAsync();
 
-                // a link címe a beállításból jön, nem a kérés Host fejlécéből (azt a támadó átírhatná)
                 var link = cfg["Oldal:Cim"]!.TrimEnd('/') + "/uj-jelszo.html?token=" + token;
                 try
                 {
@@ -96,7 +94,6 @@ namespace TechRent.API.Controllers
                 }
                 catch (Exception ex)
                 {
-                    // a válasz ne különbözzön, különben kiderülne, hogy a fiók létezik
                     log.LogError(ex, "A jelszó-visszaállító levél nem ment ki.");
                 }
             }
@@ -113,7 +110,7 @@ namespace TechRent.API.Controllers
                 return BadRequest(new { message = "A link érvénytelen vagy lejárt. Kérj újat." });
 
             user.JelszoHash = hasher.HashPassword(user, adat.Jelszo);
-            user.JelszoTokenHash = null; // egyszer használható
+            user.JelszoTokenHash = null;
             user.JelszoTokenLejar = null;
             db.Naploz(user.Id, user.Nev, "Jelszó-visszaállítás", user.Email);
             await db.SaveChangesAsync();

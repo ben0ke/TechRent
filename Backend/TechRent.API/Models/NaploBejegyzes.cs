@@ -1,6 +1,5 @@
 namespace TechRent.API.Models
 {
-    // ki, mikor, mit csinált; a felhasználó nevét is eltesszük, hogy törlés után is olvasható maradjon
     public class NaploBejegyzes
     {
         public int Id { get; set; }

@@ -4,8 +4,6 @@ using System.Text.RegularExpressions;
 
 namespace TechRent.API.Services
 {
-    // Stripe Checkout teszt módban, közvetlenül a REST API-val (nem kell hozzá külön csomag).
-    // Csak "sk_test_" kezdetű kulcsot fogadunk el, így igazi pénz nem mozdulhat.
     public class OnlineFizetes
     {
         private readonly HttpClient http;
@@ -21,9 +19,8 @@ namespace TechRent.API.Services
 
         public bool Bekapcsolva => kulcs.StartsWith("sk_test_");
 
-        public const int MinimumFt = 175; // a Stripe ennél kisebb forintos összeget nem fogad el
+        public const int MinimumFt = 175;
 
-        // fizetési oldal létrehozása; visszaadja a Stripe oldal címét
         public async Task<string> FizetesiOldalAsync(int rentalId, int userId, string megnevezes, int osszegFt, string sikerUrl, string megseUrl)
         {
             var mezok = new Dictionary<string, string>
@@ -37,7 +34,6 @@ namespace TechRent.API.Services
                 ["metadata[osszeg]"] = osszegFt.ToString(),
                 ["line_items[0][quantity]"] = "1",
                 ["line_items[0][price_data][currency]"] = "huf",
-                // a forintot is fillérben kell megadni
                 ["line_items[0][price_data][unit_amount]"] = (osszegFt * 100L).ToString(),
                 ["line_items[0][price_data][product_data][name]"] = "TechRent kölcsönzés: " + megnevezes
             };

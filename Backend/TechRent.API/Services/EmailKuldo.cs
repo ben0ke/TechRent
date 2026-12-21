@@ -5,8 +5,6 @@ using System.Text;
 
 namespace TechRent.API.Services
 {
-    // Ha az appsettings-ben nincs Email:Szerver, a levelek .eml fájlként a "levelek" mappába kerülnek
-    // (Outlookkal megnyithatók). SMTP adatokkal igazi levél megy ki.
     public class EmailKuldo
     {
         private readonly IConfiguration cfg;

@@ -28,7 +28,6 @@ namespace TechRent.API.Controllers
         private int UserId => int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
         private bool IsAdmin => User.IsInRole(Konstansok.Admin);
 
-        // admin mindenkiét látja, dolgozó csak a sajátját
         [HttpGet]
         public async Task<List<RentalDto>> GetAll(bool? aktiv)
         {
@@ -60,7 +59,6 @@ namespace TechRent.API.Controllers
                 fizetesiAdat = "Online (Stripe)";
             }
 
-            // SQLite-ban a tranzakció rögtön írási zárat kap, így a foglalások ellenőrzése és a kölcsönzés nem keveredhet
             await using var tx = await db.Database.BeginTransactionAsync();
 
             var foglalt = await db.Devices
@@ -73,7 +71,6 @@ namespace TechRent.API.Controllers
                     : NotFound(new { message = "Az eszköz nem található." });
             }
 
-            // más előfoglalásába nem lóghat bele; a return a tranzakciót visszagörgeti, az eszköz Elérhető marad
             var most = DateTime.UtcNow;
             var veg = most.AddDays(adat.Napok);
             var masik = await db.Reservations
@@ -104,7 +101,6 @@ namespace TechRent.API.Controllers
             };
             db.Rentals.Add(rental);
 
-            // a saját, most induló előfoglalás ezzel átvéve
             var sajat = await db.Reservations
                 .Where(f => f.DeviceId == adat.DeviceId && f.UserId == UserId && f.KezdoDatum < veg && f.VegDatum > most).ToListAsync();
             db.Reservations.RemoveRange(sajat);
@@ -123,7 +119,6 @@ namespace TechRent.API.Controllers
         [HttpPut("{id:int}/visszahozas")]
         public async Task<ActionResult<RentalDto>> Return(int id)
         {
-            // a zár az olvasás előtt kell: két egyidejű visszahozásból a második már lezártnak látja
             await using var tx = await db.Database.BeginTransactionAsync();
             var r = await db.Rentals.Include(x => x.Device).Include(x => x.User).FirstOrDefaultAsync(x => x.Id == id);
             if (r == null) return NotFound(new { message = "A kölcsönzés nem található." });
@@ -160,7 +155,6 @@ namespace TechRent.API.Controllers
             return RentalDto.From(r);
         }
 
-        // Stripe fizetési oldal a saját, még nem fizetett kölcsönzéshez
         [HttpPost("{id:int}/online-fizetes")]
         public async Task<IActionResult> OnlineFizetesInditas(int id)
         {
@@ -190,7 +184,6 @@ namespace TechRent.API.Controllers
             }
         }
 
-        // a Stripe oldalról visszatérve ellenőrizzük a fizetést (helyi gépen webhook nem érne el minket)
         [HttpPost("online-ellenorzes")]
         public async Task<ActionResult<RentalDto>> OnlineEllenorzes(OnlineEllenorzesDto adat)
         {

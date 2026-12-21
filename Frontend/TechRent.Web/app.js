@@ -57,7 +57,6 @@ function kartya(d) {
         el('div', { className: 'lab' }, allapotJelveny(d.allapot), muveletek));
 }
 
-// ---- kölcsönzési ablak: időtartam + fizetési mód ----
 const ablak = document.getElementById('kolcsonzesAblak');
 const form = document.getElementById('kolcsonzesForm');
 const napok = document.getElementById('kNapok');
@@ -85,7 +84,6 @@ async function kartyakBetolt(kijelolt) {
     kartyaValaszto.replaceChildren(...lista.map(k =>
         el('option', { value: k.id, textContent: `${k.megjelenites} (${k.birtokos}, lejár: ${k.lejarat})` })));
     if (kijelolt) kartyaValaszto.value = kijelolt;
-    // ha nincs mentett kártya, rögtön az új kártya űrlapot mutatjuk
     kartyaValaszto.hidden = lista.length === 0;
     document.getElementById('kKartyaFelirat').textContent = lista.length === 0 ? 'Még nincs mentett kártyád, add meg most:' : 'Mentett kártya';
     if (lista.length === 0) ujKartya.hidden = false;
@@ -131,7 +129,6 @@ form.addEventListener('submit', async e => {
     try {
         const r = await api('/api/rentals', 'POST', adat);
         if (mod === 'Online') {
-            // a kölcsönzés létrejött, a fizetés a Stripe oldalán folytatódik; ha megszakad, a Fiókom oldalon újra indítható
             try {
                 await onlineFizet(r.id);
                 return;
@@ -156,7 +153,6 @@ form.addEventListener('submit', async e => {
     }
 });
 
-// ---- előfoglalás ----
 const fAblak = document.getElementById('foglalasAblak');
 const fForm = document.getElementById('foglalasForm');
 const fKezd = document.getElementById('fKezd');
@@ -166,7 +162,6 @@ let foglalando = null;
 
 document.getElementById('fMegse').addEventListener('click', () => fAblak.close());
 
-// YYYY-MM-DD a helyi naptár szerint, a date mezőhöz
 function isoNap(d) {
     return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 }
@@ -190,7 +185,6 @@ async function foglalasNyit(d) {
         lista.replaceChildren(...(foglalt.length === 0
             ? [el('li', { className: 'halvany', textContent: 'Nincs foglalás, bármikor szabad.' })]
             : foglalt.map(f => el('li', {
-                // az előfoglalás vége kizáró (a következő nap éjfél), ezért az utolsó napot mutatjuk
                 textContent: `${f.tipus === 'Előfoglalva' ? foglalasNap(f.kezdoDatum) + ' – ' + foglalasNap(f.vegDatum, true) : datumNap(f.kezdoDatum) + ' – ' + datumNap(f.vegDatum)} (${f.tipus})`
             }))));
     } catch (err) {

@@ -1,6 +1,5 @@
 namespace TechRent.API.Models
 {
-    // előfoglalás: egy későbbi időszakra lefoglalt eszköz; a kezdő naptól a foglaló kölcsönözheti ki
     public class Reservation
     {
         public int Id { get; set; }
