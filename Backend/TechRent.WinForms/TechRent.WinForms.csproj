@@ -1,5 +1,4 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <!-- SDK stílusú projekt: Visual Studióval és "dotnet build"-del is fordul, .NET Framework 4.7.2-re -->
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
     <TargetFramework>net472</TargetFramework>
@@ -16,7 +15,6 @@
   </ItemGroup>
   <ItemGroup>
     <Reference Include="System.Net.Http" />
-    <!-- a képek az exe-be kerülnek, fájlnév alapján töltjük be -->
     <EmbeddedResource Include="logo.png;logo_sotet.png;ikon64.png;ikon64_sotet.png;TechRent.ico" LogicalName="%(Filename)%(Extension)" />
   </ItemGroup>
 </Project>

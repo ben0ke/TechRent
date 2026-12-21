@@ -427,10 +427,8 @@ FodyWeavers.xsd
 # Official VS Code C# Dev Kit Extension exclusion
 #*.lscache
 
-# SQLite adatbázis (indításkor újra létrejön)
 *.db
 *.db-shm
 *.db-wal
 
-# fejlesztéskor a kimenő e-mailek ide kerülnek .eml fájlként
 levelek/

@@ -29,7 +29,7 @@ namespace TechRent.WinForms
             };
             panel.Controls.Add(new PictureBox
             {
-                Tag = "logo.png",   // az Alkalmaz() tölti be a témának megfelelő változatot
+                Tag = "logo.png",
                 SizeMode = PictureBoxSizeMode.Zoom,
                 Size = new Size(140, 108),
                 Anchor = AnchorStyles.None,

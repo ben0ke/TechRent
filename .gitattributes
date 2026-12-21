@@ -1,2 +1,1 @@
-# a bash szkriptek Windowson is LF sorvéggel kerüljenek ki (a GitHub Actions Windows gépén is)
 *.sh text eol=lf

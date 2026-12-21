@@ -28,9 +28,9 @@ CREATE TABLE `users` (
   `Email` varchar(100) NOT NULL,
   `JelszoHash` varchar(255) NOT NULL,
   `Jogosultsag` enum('Admin','Dolgozo') NOT NULL DEFAULT 'Dolgozo',
-  `JelszoTokenHash` varchar(64) NULL,   -- elfelejtett jelszó: a token SHA-256 hash-e
+  `JelszoTokenHash` varchar(64) NULL,
   `JelszoTokenLejar` datetime NULL,
-  `UtolsoAktivitas` datetime NULL,      -- utolsó használat; kijelentkezéskor NULL
+  `UtolsoAktivitas` datetime NULL,
   PRIMARY KEY (`Id`),
   UNIQUE KEY `IX_users_Email` (`Email`),
   KEY `IX_users_JelszoTokenHash` (`JelszoTokenHash`)
@@ -46,11 +46,11 @@ CREATE TABLE `rentals` (
   `Osszeg` int NOT NULL,
   `FizetesiMod` varchar(20) NOT NULL,
   `FizetesiAdat` varchar(60) NOT NULL,
-  `Fizetve` tinyint(1) NOT NULL,                -- az alapdíj ki van-e fizetve
-  `KesedelmiDij` int NOT NULL DEFAULT 0,        -- visszahozáskor: napi díj x megkezdett késési nap x 150%
+  `Fizetve` tinyint(1) NOT NULL,
+  `KesedelmiDij` int NOT NULL DEFAULT 0,
   `KesedelmiFizetve` tinyint(1) NOT NULL DEFAULT 0,
   `EmlekeztetoKuldve` tinyint(1) NOT NULL DEFAULT 0,
-  `OnlineFizetesId` varchar(255) NULL,          -- az utoljára elszámolt Stripe fizetés azonosítója
+  `OnlineFizetesId` varchar(255) NULL,
   PRIMARY KEY (`Id`),
   KEY `IX_rentals_DeviceId` (`DeviceId`),
   KEY `IX_rentals_UserId` (`UserId`),
