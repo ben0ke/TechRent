@@ -6,7 +6,7 @@ A projekt a **Szoftverfejlesztő és -tesztelő (5 0613 12 03)** szakmai vizsgá
 A TechRent egy többrétegű belső vállalati rendszer: a dolgozók a weboldalon kölcsönöznek IT eszközöket
 (laptop, telefon, kamera, projektor stb.), a rendszergazda a weben vagy az asztali alkalmazásban kezeli az eszközparkot.
 
-**Készítették:** Radványi Bence (adatbázis, backend), Székely Zsombor (webes felület), Nagy Zoltán (WinForms, tesztelés).
+**Készítették:** Radványi Bence (adatbázis, backend), Székely Zsombor (WinForms, tesztelés), Nagy Zoltán (webes felület).
 
 ![Eszközkatalógus](Dokumentacio/kepek/katalogus.png)
 
@@ -89,8 +89,8 @@ Dokumentacio/             Word dokumentáció, prezentáció, képernyőképek
   Az admin kézzel is elindíthatja.
 - **Elfelejtett jelszó:** visszaállító link e-mailben, 1 óráig érvényes, egyszer használható; a token csak hash-elve kerül az adatbázisba.
 - **Fiókom:** aktív és korábbi kölcsönzések határidővel, késedelmi díjjal, fizetendő összeggel; előfoglalások; mentett bankkártyák.
-- **Admin:** eszközök kezelése, kölcsönzések, visszavétel, befizetés rögzítése, előfoglalások, **napló** (ki, mikor, mit csinált).
-- **WinForms:** ugyanez asztali felületen (eszközök, kölcsönzések, előfoglalások, napló), csak rendszergazdai fiókkal.
+- **Admin:** fülekre bontva, mint a WinForms-ban: eszközök kezelése, kölcsönzések (visszavétel, befizetés rögzítése), előfoglalások, **napló** (ki, mikor, mit csinált, be- és kijelentkezés), **bejelentkezett rendszergazdák** (az utolsó 10 percben aktívak).
+- **WinForms:** ugyanez asztali felületen (eszközök, kölcsönzések, előfoglalások, napló, bejelentkezve), csak rendszergazdai fiókkal.
 - **Sötét mód** minden oldalon és a WinForms-ban is.
 
 ## API végpontok
@@ -111,6 +111,7 @@ Dokumentacio/             Word dokumentáció, prezentáció, képernyőképek
 | GET / POST / DELETE | `/api/payment-methods`, `/api/payment-methods/{id}` | belépett (csak a sajátja) |
 | GET | `/api/rendszer/beallitasok` | nyilvános |
 | GET | `/api/rendszer/naplo` | Admin |
+| GET | `/api/rendszer/bejelentkezve` | Admin |
 | POST | `/api/rendszer/emlekezteto` | Admin |
 
 A JSON mezőnevek camelCase-ek; hiba esetén a válasz `{ "message": "..." }`.

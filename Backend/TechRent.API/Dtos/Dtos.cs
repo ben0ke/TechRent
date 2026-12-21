@@ -101,6 +101,8 @@ namespace TechRent.API.Dtos
         public int Napok { get; set; } = 1;
     }
 
+    public record BejelentkezettDto(int Id, string Nev, string Email, DateTime UtolsoAktivitas);
+
     public record NaploDto(int Id, DateTime Idopont, int? UserId, string Nev, string Muvelet, string Leiras)
     {
         public static NaploDto From(NaploBejegyzes n) => new(n.Id, RentalDto.Utc(n.Idopont)!.Value, n.UserId, n.Nev, n.Muvelet, n.Leiras);

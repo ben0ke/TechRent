@@ -15,6 +15,9 @@ namespace TechRent.API.Models
         public string? JelszoTokenHash { get; set; }
         public DateTime? JelszoTokenLejar { get; set; }
 
+        // mikor használta utoljára a rendszert (kijelentkezéskor null); ebből látszik, ki van bent
+        public DateTime? UtolsoAktivitas { get; set; }
+
         // a belépési sütibe kerül; jelszócsere után eltér, így a régi munkamenetek érvénytelenek lesznek
         public const string BelyegClaim = "jelszo_belyeg";
 

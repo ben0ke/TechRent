@@ -72,6 +72,9 @@ namespace TechRent.WinForms
         public static Task<List<NaploBejegyzes>> GetNaploAsync() =>
             SendAsync<List<NaploBejegyzes>>(HttpMethod.Get, "api/rendszer/naplo");
 
+        public static Task<List<Bejelentkezett>> GetBejelentkezveAsync() =>
+            SendAsync<List<Bejelentkezett>>(HttpMethod.Get, "api/rendszer/bejelentkezve");
+
         public static Task<EmlekeztetoValasz> SendRemindersAsync() =>
             SendAsync<EmlekeztetoValasz>(HttpMethod.Post, "api/rendszer/emlekezteto");
 

@@ -31,6 +31,7 @@ CREATE TABLE `users` (
   `Jogosultsag` enum('Admin','Dolgozo') NOT NULL DEFAULT 'Dolgozo',
   `JelszoTokenHash` varchar(64) NULL,   -- elfelejtett jelszó: a token SHA-256 hash-e
   `JelszoTokenLejar` datetime NULL,
+  `UtolsoAktivitas` datetime NULL,      -- utolsó használat; kijelentkezéskor NULL
   PRIMARY KEY (`Id`),
   UNIQUE KEY `IX_users_Email` (`Email`),
   KEY `IX_users_JelszoTokenHash` (`JelszoTokenHash`)

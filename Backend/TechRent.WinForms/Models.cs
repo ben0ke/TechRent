@@ -81,6 +81,13 @@ namespace TechRent.WinForms
         public string Leiras { get; set; } = "";
     }
 
+    public class Bejelentkezett
+    {
+        public string Nev { get; set; } = "";
+        public string Email { get; set; } = "";
+        public DateTime UtolsoAktivitas { get; set; }
+    }
+
     public class EmlekeztetoValasz
     {
         public int Kuldott { get; set; }

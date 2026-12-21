@@ -195,6 +195,14 @@ td.muveletek .gomb + .gomb { margin-left: 6px; }
     gap: 12px;
     margin-bottom: 14px;
 }
+/* admin fülek, mint a WinForms-ban */
+.fulek { display: flex; gap: 4px; flex-wrap: wrap; border-bottom: 1px solid var(--keret); margin: 8px 0 24px; }
+.ful { background: none; border: 0; border-bottom: 2px solid transparent; margin-bottom: -1px; padding: 10px 14px; font: inherit; font-weight: 500; color: var(--halvany); cursor: pointer; transition: color .15s ease, border-color .15s ease; }
+.ful:hover { color: var(--fo); }
+.ful[aria-selected="true"] { color: var(--fo); border-color: var(--cian); }
+.ful:focus-visible { outline: 2px solid var(--cian); outline-offset: -2px; }
+.ful-lap > h2:first-child { margin-top: 0; }
+
 .sor { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
 .sor h2 { margin: 0; }
 .jelolo { display: inline-flex; align-items: center; gap: 6px; color: var(--halvany); font-size: .9rem; margin: 0; }

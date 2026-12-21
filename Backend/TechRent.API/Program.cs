@@ -54,12 +54,17 @@ builder.Services
         {
             var db = c.HttpContext.RequestServices.GetRequiredService<TechRentDbContext>();
             var id = int.TryParse(c.Principal?.FindFirstValue(ClaimTypes.NameIdentifier), out var x) ? x : 0;
-            var hash = await db.Users.Where(u => u.Id == id).Select(u => u.JelszoHash).FirstOrDefaultAsync();
-            if (hash == null || c.Principal!.FindFirstValue(User.BelyegClaim) != User.JelszoBelyeg(hash))
+            var u = await db.Users.Where(x => x.Id == id).Select(x => new { x.JelszoHash, x.UtolsoAktivitas }).FirstOrDefaultAsync();
+            if (u == null || c.Principal!.FindFirstValue(User.BelyegClaim) != User.JelszoBelyeg(u.JelszoHash))
             {
                 c.RejectPrincipal();
                 await c.HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
+                return;
             }
+            // percenként legfeljebb egyszer írunk, nem minden kérésnél
+            var most = DateTime.UtcNow;
+            if (u.UtolsoAktivitas == null || u.UtolsoAktivitas < most.AddMinutes(-1))
+                await db.Users.Where(x => x.Id == id).ExecuteUpdateAsync(s => s.SetProperty(x => x.UtolsoAktivitas, most));
         };
     });
 builder.Services.AddAuthorization();
@@ -83,7 +88,7 @@ using (var scope = app.Services.CreateScope())
     var db = scope.ServiceProvider.GetRequiredService<TechRentDbContext>();
     // shortcut: EnsureCreated nem frissíti a meglévő sémát, ezért régi sémájú adatbázisnál újra létrehozzuk
     // (a bemutató adatok elvesznek); éles rendszerhez EF Core migrációk kellenek
-    const int semaVerzio = 2;
+    const int semaVerzio = 3;
     if (File.Exists(dbPath) && SemaVerzio(db) != semaVerzio)
     {
         app.Logger.LogWarning("Régi adatbázis séma, az adatbázis újra létrejön a kezdő adatokkal.");

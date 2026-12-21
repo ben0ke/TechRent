@@ -18,6 +18,7 @@ namespace TechRent.API.Models
 
         public const int MaxNapok = 30;
         public const int MaxElore = 90;              // előfoglalás legfeljebb ennyi nappal előre
+        public const int AktivPerc = 10;             // ennyi perc tétlenség után már nem számít bejelentkezettnek
         public const int KesedelmiSzazalek = 150;    // késésnél a napi díj 150%-a minden megkezdett napra
 
         public static readonly string[] Allapotok = { Elerheto, Kolcsonozve, Szervizben };

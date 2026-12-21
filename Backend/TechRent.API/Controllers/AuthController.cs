@@ -64,6 +64,7 @@ namespace TechRent.API.Controllers
                 return Unauthorized(new { message = "Hibás e-mail cím vagy jelszó." });
             }
 
+            user.UtolsoAktivitas = DateTime.UtcNow;
             db.Naploz(user.Id, user.Nev, "Belépés", user.Email);
             await db.SaveChangesAsync();
             await Bejelentkeztet(user);
@@ -126,6 +127,12 @@ namespace TechRent.API.Controllers
         [HttpPost("logout")]
         public async Task<IActionResult> Logout()
         {
+            if (int.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var id) && await db.Users.FindAsync(id) is { } user)
+            {
+                user.UtolsoAktivitas = null;
+                db.Naploz(user.Id, user.Nev, "Kijelentkezés", user.Email);
+                await db.SaveChangesAsync();
+            }
             await HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
             return NoContent();
         }

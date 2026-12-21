@@ -238,6 +238,33 @@ document.getElementById('emlekeztetoGomb').addEventListener('click', async e => 
 });
 document.getElementById('naploFrissit').addEventListener('click', naploBetolt);
 
+async function bentBetolt() {
+    const tbody = document.getElementById('bentTabla');
+    try {
+        const lista = await api('/api/rendszer/bejelentkezve');
+        if (lista.length === 0) return uresSor(tbody, 3, 'Most senki nincs bent.');
+        tbody.replaceChildren(...lista.map(b => el('tr', {},
+            el('td', { textContent: b.nev }),
+            el('td', { textContent: b.email }),
+            el('td', { className: 'nowrap', textContent: datum(b.utolsoAktivitas) }))));
+    } catch (err) {
+        uresSor(tbody, 3, err.message);
+    }
+}
+document.getElementById('bentFrissit').addEventListener('click', bentBetolt);
+
+// fülek, mint a WinForms-ban; a választott fül a címben marad (#naplo), így frissítés után is ott maradunk
+const fulBetoltok = { eszkozok: eszkozokBetolt, kolcsonzesek: kolcsonzesekBetolt, foglalasok: foglalasokBetolt, naplo: naploBetolt, bejelentkezve: bentBetolt };
+function fulValt(nev) {
+    if (!fulBetoltok[nev]) nev = 'eszkozok';
+    document.querySelectorAll('.ful').forEach(f => f.setAttribute('aria-selected', String(f.dataset.ful === nev)));
+    document.querySelectorAll('.ful-lap').forEach(l => { l.hidden = l.id !== 'ful-' + nev; });
+    history.replaceState(null, '', '#' + nev);
+    return fulBetoltok[nev]();
+}
+document.querySelectorAll('.ful').forEach(f => f.addEventListener('click', () => fulValt(f.dataset.ful)));
+window.addEventListener('hashchange', () => fulValt(location.hash.slice(1)));
+
 csakAktiv.addEventListener('change', kolcsonzesekBetolt);
 
 (async () => {
@@ -253,5 +280,5 @@ csakAktiv.addEventListener('change', kolcsonzesekBetolt);
     navRajzol(me);
     document.getElementById('tartalom').hidden = false;
     urlapUrit();
-    await Promise.all([eszkozokBetolt(), kolcsonzesekBetolt(), foglalasokBetolt(), naploBetolt()]);
+    await fulValt(location.hash.slice(1));
 })();

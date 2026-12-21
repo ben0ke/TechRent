@@ -53,6 +53,7 @@ keres 401 "törlés belépés nélkül" - DELETE /api/devices/1
 keres 401 "kölcsönzés belépés nélkül" - POST /api/rentals '{"deviceId":1}'
 keres 401 "előfoglalások belépés nélkül" - GET /api/reservations
 keres 401 "napló belépés nélkül" - GET /api/rendszer/naplo
+keres 401 "bejelentkezettek belépés nélkül" - GET /api/rendszer/bejelentkezve
 
 echo "--- Regisztráció, belépés"
 keres 400 "regisztráció rövid jelszóval" - POST /api/auth/register "{\"nev\":\"T\",\"email\":\"$email\",\"jelszo\":\"123\"}"
@@ -86,6 +87,7 @@ echo "--- Dolgozó nem adminisztrálhat"
 keres 403 "dolgozó új eszköz" dolgozo POST /api/devices '{"megnevezes":"x","kategoria":"Laptop","napiDij":1,"allapot":"Elérhető"}'
 keres 403 "dolgozó törlés" dolgozo DELETE /api/devices/1
 keres 403 "dolgozó naplója" dolgozo GET /api/rendszer/naplo
+keres 403 "dolgozó a bejelentkezett adminokat kéri" dolgozo GET /api/rendszer/bejelentkezve
 keres 403 "dolgozó emlékeztetőt küld" dolgozo POST /api/rendszer/emlekezteto
 
 echo "--- Eszköz CRUD (admin)"
@@ -190,6 +192,7 @@ kid4=$(mezo id)
 keres 200 "emlékeztetők küldése" admin POST /api/rendszer/emlekezteto
 if [ -d "$L" ]; then
     level "$email" "Teszt eszk" | grep -q "2 napon bel" && echo "OK    emlékeztető levél megérkezett" || hiba "nincs emlékeztető levél"
+    [ -z "$(level admin@techrent.hu "hozd vissza")" ] && echo "OK    admin nem kap emlékeztetőt" || hiba "az admin is kapott emlékeztetőt"
 fi
 keres 200 "második futás" admin POST /api/rendszer/emlekezteto
 grep -q '"kuldott":0' "$J/body" || hiba "az emlékeztető kétszer ment ki"
@@ -238,6 +241,9 @@ for m in Belépés Kölcsönzés Visszahozás Befizetés Előfoglalás "Új eszk
     grep -q "\"muvelet\":\"$m" "$J/body" || hiba "nincs \"$m\" a naplóban"
 done
 grep -q 'jelszo\|titok123' "$J/body" && hiba "jelszó került a naplóba"
+keres 200 "bejelentkezett adminok" admin GET /api/rendszer/bejelentkezve
+grep -q '"email":"admin@techrent.hu"' "$J/body" || hiba "az admin nincs a bejelentkezettek között"
+grep -q "\"email\":\"$email\"" "$J/body" && hiba "dolgozó is a bejelentkezett adminok között"
 
 keres 204 "kártya törlése" dolgozo DELETE "/api/payment-methods/$kartya"
 keres 404 "törölt kártya újra" dolgozo DELETE "/api/payment-methods/$kartya"
@@ -260,6 +266,8 @@ echo "--- Törlés, kijelentkezés"
 keres 204 "törlés (előzménnyel)" admin DELETE "/api/devices/$uj"
 keres 404 "törölt eszköz" - GET "/api/devices/$uj"
 keres 204 "kijelentkezés" dolgozo POST /api/auth/logout
+keres 200 "napló a kijelentkezés után" admin GET /api/rendszer/naplo
+grep -q "\"muvelet\":\"Kijelentkezés" "$J/body" || hiba "nincs Kijelentkezés a naplóban"
 keres 401 "me kijelentkezés után" dolgozo GET /api/auth/me
 
 echo "--- Belépési korlát (IP-címenként 10 mp alatt 5 kísérlet)"

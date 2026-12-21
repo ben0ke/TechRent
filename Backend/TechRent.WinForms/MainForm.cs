@@ -24,6 +24,7 @@ namespace TechRent.WinForms
 
         private readonly DataGridView gridFoglalas = Ui.Racs();
         private readonly DataGridView gridNaplo = Ui.Racs();
+        private readonly DataGridView gridBent = Ui.Racs();
 
         public bool Kijelentkezett { get; private set; }
 
@@ -39,7 +40,8 @@ namespace TechRent.WinForms
                 (Gomb: Ui.Gomb("Eszközök", true), Lap: EszkozFul(), Betolt: (Func<System.Threading.Tasks.Task>)EszkozokBetolt),
                 (Gomb: Ui.Gomb("Kölcsönzések"), Lap: KolcsonzesFul(), Betolt: (Func<System.Threading.Tasks.Task>)KolcsonzesekBetolt),
                 (Gomb: Ui.Gomb("Előfoglalások"), Lap: FoglalasFul(), Betolt: (Func<System.Threading.Tasks.Task>)FoglalasokBetolt),
-                (Gomb: Ui.Gomb("Napló"), Lap: NaploFul(), Betolt: (Func<System.Threading.Tasks.Task>)NaploBetolt)
+                (Gomb: Ui.Gomb("Napló"), Lap: NaploFul(), Betolt: (Func<System.Threading.Tasks.Task>)NaploBetolt),
+                (Gomb: Ui.Gomb("Bejelentkezve"), Lap: BentFul(), Betolt: (Func<System.Threading.Tasks.Task>)BentBetolt)
             };
             var tartalom = new Panel { Dock = DockStyle.Fill };
             var fulek = new FlowLayoutPanel { Dock = DockStyle.Top, Height = 46, Padding = new Padding(12, 10, 0, 0), WrapContents = false };
@@ -239,6 +241,36 @@ namespace TechRent.WinForms
             lap.Controls.Add(gridNaplo);
             lap.Controls.Add(eszkoztar);
             return lap;
+        }
+
+        private Panel BentFul()
+        {
+            var lap = new Panel { Dock = DockStyle.Fill, Padding = new Padding(12, 4, 12, 12) };
+            Ui.Oszlop(gridBent, "Nev", "Név", 180);
+            Ui.Oszlop(gridBent, "Email", "E-mail", 220);
+            Ui.Oszlop(gridBent, "UtolsoAktivitas", "Utoljára aktív", 140, "g");
+
+            var btnFrissit = Ui.Gomb("Frissítés");
+            btnFrissit.Click += async (s, e) => await BentBetolt();
+            var eszkoztar = new FlowLayoutPanel { Dock = DockStyle.Top, Height = 44, WrapContents = false };
+            eszkoztar.Controls.AddRange(new Control[] { btnFrissit, Ui.Felirat("Az utolsó 10 percben aktív rendszergazdák") });
+            lap.Controls.Add(gridBent);
+            lap.Controls.Add(eszkoztar);
+            return lap;
+        }
+
+        private async System.Threading.Tasks.Task BentBetolt()
+        {
+            try
+            {
+                var lista = await ApiClient.GetBejelentkezveAsync();
+                foreach (var b in lista) b.UtolsoAktivitas = b.UtolsoAktivitas.ToLocalTime();
+                gridBent.DataSource = lista;
+            }
+            catch (ApiException ex)
+            {
+                HibaKezel(ex);
+            }
         }
 
         private async System.Threading.Tasks.Task FoglalasokBetolt()

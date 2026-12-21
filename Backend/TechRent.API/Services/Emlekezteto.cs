@@ -5,7 +5,7 @@ using TechRent.API.Models;
 namespace TechRent.API.Services
 {
     // Naponta végignézi az aktív kölcsönzéseket, és akinek 2 napon belül lejár (vagy már lejárt),
-    // annak egyszer e-mailt küld. Az admin a "most" gombbal kézzel is elindíthatja.
+    // annak egyszer e-mailt küld (adminnak nem, ő kezeli a rendszert). Az admin a "most" gombbal kézzel is elindíthatja.
     public class Emlekezteto : BackgroundService
     {
         private readonly IServiceScopeFactory scopes;
@@ -41,7 +41,7 @@ namespace TechRent.API.Services
 
                 // shortcut: a határidőt memóriában számoljuk, mert SQLite-ban nincs dátumaritmetika oszlopra; sok ezer aktív kölcsönzésnél SQL-be kell vinni
                 var lista = (await db.Rentals.Include(r => r.Device).Include(r => r.User)
-                        .Where(r => r.VegDatum == null && !r.EmlekeztetoKuldve).ToListAsync())
+                        .Where(r => r.VegDatum == null && !r.EmlekeztetoKuldve && r.User!.Jogosultsag != Konstansok.Admin).ToListAsync())
                     .Where(r => r.Hatarido <= most.AddDays(2)).ToList();
 
                 int kuldott = 0, hibas = 0;
